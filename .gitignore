@@ -1,0 +1,6 @@
+.DS_Store
+
+# Large source datasets are downloaded locally and must not be committed.
+data/raw/
+data/raw/extracted/
+

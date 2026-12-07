@@ -1,0 +1,73 @@
+{
+  "machine_meta": {
+    "columns": [
+      "machine_id",
+      "time_stamp",
+      "failure_domain_1",
+      "failure_domain_2",
+      "cpu_num",
+      "mem_size",
+      "status"
+    ],
+    "grain": "one machine metadata event at one time_stamp",
+    "status_counts": [
+      {
+        "count": 17587,
+        "status": "USING"
+      },
+      {
+        "count": 5,
+        "status": "IMPORT_INSTALLING"
+      }
+    ],
+    "summary": {
+      "approx_machine_count": 4054,
+      "cpu_num_null_count": 0,
+      "failure_domain_1_null_count": 0,
+      "failure_domain_2_null_count": 34,
+      "machine_id_null_count": 0,
+      "max_time_stamp": 696633,
+      "mem_size_null_count": 0,
+      "min_time_stamp": 0,
+      "row_count": 17592,
+      "status_null_count": 0,
+      "time_stamp_null_count": 0
+    }
+  },
+  "machine_usage": {
+    "columns": [
+      "machine_id",
+      "time_stamp",
+      "cpu_util_percent",
+      "mem_util_percent",
+      "mem_gps",
+      "mkpi",
+      "net_in",
+      "net_out",
+      "disk_io_percent"
+    ],
+    "grain": "one machine resource observation at one time_stamp",
+    "summary": {
+      "approx_machine_count": 4038,
+      "cpu_max": 100,
+      "cpu_min": 0,
+      "cpu_util_percent_invalid_count": 0,
+      "cpu_util_percent_null_count": 6,
+      "disk_io_percent_invalid_count": 297568,
+      "disk_io_percent_null_count": 0,
+      "machine_id_null_count": 0,
+      "max_time_stamp": 691190.0,
+      "mem_gps_null_count": 195912868,
+      "mem_max": 98,
+      "mem_min": 0,
+      "mem_util_percent_invalid_count": 0,
+      "mem_util_percent_null_count": 0,
+      "min_time_stamp": 0.0,
+      "mkpi_null_count": 195912868,
+      "net_in_null_count": 0,
+      "net_out_null_count": 0,
+      "row_count": 246934820,
+      "time_stamp_null_count": 0
+    }
+  }
+}
