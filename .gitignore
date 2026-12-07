@@ -1,4 +1,12 @@
 .DS_Store
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
 
 # Large source datasets are downloaded locally and must not be committed.
 data/raw/
