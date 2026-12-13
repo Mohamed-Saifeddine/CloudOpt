@@ -12,3 +12,10 @@ derby.log
 data/raw/
 data/raw/extracted/
 
+# Generated data-lake layers. They are reproducible and must not be committed.
+data/silver/
+data/gold/
+data/minio/
+
+tmp/
+

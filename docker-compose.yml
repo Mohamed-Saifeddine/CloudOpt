@@ -20,3 +20,27 @@ services:
       - --no-browser
       - --allow-root
       - --IdentityProvider.token=${JUPYTER_TOKEN:-cloudopt-local}
+    depends_on:
+      minio:
+        condition: service_healthy
+
+  minio:
+    image: minio/minio:latest
+    container_name: cloudopt-minio
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-cloudopt}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-cloudopt-secret}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  minio-data:

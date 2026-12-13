@@ -1,0 +1,48 @@
+"""Create a consistently configured local Spark session for CloudOpt."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+
+def configure_java() -> str | None:
+    """Prefer Java 21 locally before PySpark starts its JVM gateway."""
+    configured = os.environ.get("JAVA_HOME")
+    if configured and Path(configured, "bin", "java").exists():
+        return configured
+
+    candidates = (
+        "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
+        "/usr/local/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
+        "/usr/lib/jvm/java-21-openjdk-arm64",
+        "/usr/lib/jvm/java-21-openjdk-amd64",
+    )
+    for candidate in candidates:
+        if Path(candidate, "bin", "java").exists():
+            os.environ["JAVA_HOME"] = candidate
+            os.environ["PATH"] = f"{candidate}/bin:{os.environ.get('PATH', '')}"
+            return candidate
+    return None
+
+
+configure_java()
+
+from pyspark.sql import SparkSession  # noqa: E402
+
+
+def build_spark_session(app_name: str) -> SparkSession:
+    """Return the Spark session used by batch preprocessing pipelines."""
+    return (
+        SparkSession.builder
+        .appName(app_name)
+        .master(os.environ.get("CLOUDOPT_SPARK_MASTER", "local[4]"))
+        .config("spark.driver.memory", os.environ.get("CLOUDOPT_SPARK_DRIVER_MEMORY", "8g"))
+        .config("spark.sql.shuffle.partitions", os.environ.get("CLOUDOPT_SHUFFLE_PARTITIONS", "400"))
+        .config("spark.sql.files.maxPartitionBytes", "64m")
+        .config("spark.sql.adaptive.enabled", "true")
+        .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
+        .config("spark.sql.session.timeZone", "UTC")
+        .config("spark.ui.enabled", "false")
+        .getOrCreate()
+    )

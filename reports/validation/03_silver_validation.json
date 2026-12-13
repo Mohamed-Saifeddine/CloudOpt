@@ -1,0 +1,20 @@
+{
+  "cpu_max": 100,
+  "cpu_min": 0,
+  "cpu_null_count": 0,
+  "disk_invalid_flag_count": 297568,
+  "disk_null_count": 297568,
+  "duplicate_key_count": 0,
+  "expected_removed_cpu_null_rows": 6,
+  "generated_at_utc": "2026-12-13T20:41:12.764425+00:00",
+  "mem_max": 98,
+  "mem_min": 0,
+  "mem_null_count": 0,
+  "meta_machine_count": 4034,
+  "meta_output": "/Users/omisse1/Documents/GitHub/cloudopt/data/silver/machine_meta",
+  "non_regular_interval_count": 1285571,
+  "raw_usage_row_count": 246934820,
+  "silver_machine_count": 4023,
+  "silver_row_count": 246934814,
+  "usage_output": "/Users/omisse1/Documents/GitHub/cloudopt/data/silver/machine_usage"
+}

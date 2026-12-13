@@ -1,0 +1,38 @@
+{
+  "duplicate_key_count": 0,
+  "feature_column_count": 53,
+  "feature_row_count": 218186595,
+  "future_seconds": 300,
+  "generated_at_utc": "2026-12-13T21:04:19.409720+00:00",
+  "history_seconds": 1800,
+  "minimum_future_coverage": 0.9,
+  "minimum_history_coverage": 0.9,
+  "output": "/Users/omisse1/Documents/GitHub/cloudopt/data/gold/overload_features",
+  "overload_threshold_pct": 80,
+  "splits": [
+    {
+      "dataset_split": "test",
+      "mean_future_coverage": 0.996841051825779,
+      "mean_history_coverage": 0.9966278109071143,
+      "positive_count": 2360024,
+      "positive_rate_pct": 7.844357302055141,
+      "row_count": 30085626
+    },
+    {
+      "dataset_split": "train",
+      "mean_future_coverage": 0.9957958371271675,
+      "mean_history_coverage": 0.9953528224786735,
+      "positive_count": 4762746,
+      "positive_rate_pct": 3.0572605629540437,
+      "row_count": 155784759
+    },
+    {
+      "dataset_split": "validation",
+      "mean_future_coverage": 0.9976233877675923,
+      "mean_history_coverage": 0.9974743727180629,
+      "positive_count": 784321,
+      "positive_rate_pct": 2.427020371510149,
+      "row_count": 32316210
+    }
+  ]
+}
