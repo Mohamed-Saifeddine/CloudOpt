@@ -1,0 +1,20 @@
+name: silver_machine_meta
+version: 1
+description: Dimension stable contenant une ligne par machine.
+storage:
+  format: parquet
+  path: data/silver/machine_meta
+primary_key: [machine_id]
+columns:
+  machine_id: {type: string, nullable: false}
+  meta_first_seen_s: {type: long, nullable: false, minimum: 0}
+  meta_last_seen_s: {type: long, nullable: false, minimum: 0}
+  meta_event_count: {type: long, nullable: false, minimum: 1}
+  failure_domain_1: {type: long, nullable: false}
+  failure_domain_2: {type: string, nullable: false}
+  cpu_num: {type: long, nullable: false, minimum: 1}
+  mem_size: {type: long, nullable: false, minimum: 1}
+  status: {type: string, nullable: false}
+rules:
+  - meta_first_seen_s doit être inférieur ou égal à meta_last_seen_s
+  - failure_domain_2 manquant est représenté par unknown

@@ -1,0 +1,116 @@
+project:
+  name: CloudOpt
+  experiment_name: cloudopt-cpu-overload
+  gold_path: data/gold/overload_features
+  model_output_dir: models
+
+prediction:
+  target: will_cpu_overload_next_5m
+  label_column: label
+  overload_threshold_pct: 80
+  history_minutes: 30
+  horizon_minutes: 5
+  minimum_history_coverage: 0.90
+  minimum_future_coverage: 0.90
+
+splits:
+  column: dataset_split
+  train: train
+  validation: validation
+  test: test
+
+identifiers:
+  - machine_id
+  - event_time_s
+
+numeric_features:
+  - cpu_util_percent
+  - mem_util_percent
+  - net_in
+  - net_out
+  - disk_io_percent
+  - cpu_lag_10s
+  - cpu_lag_1m
+  - cpu_lag_5m
+  - cpu_delta_5m
+  - cpu_mean_1m
+  - cpu_mean_5m
+  - cpu_max_5m
+  - cpu_stddev_5m
+  - cpu_mean_10m
+  - cpu_max_10m
+  - cpu_mean_30m
+  - cpu_max_30m
+  - cpu_stddev_30m
+  - mem_mean_5m
+  - mem_max_5m
+  - mem_mean_30m
+  - net_in_mean_5m
+  - net_out_mean_5m
+  - net_in_max_5m
+  - net_out_max_5m
+  - disk_io_mean_5m
+  - disk_valid_observation_count_5m
+  - history_coverage_rate
+  - cpu_num
+  - mem_size
+  - meta_event_count
+
+boolean_features:
+  - disk_io_was_invalid
+  - mem_gps_is_missing
+  - mkpi_is_missing
+  - is_regular_interval
+  - continuity_break
+
+categorical_features:
+  - failure_domain_1
+  - failure_domain_2
+  - status
+
+excluded_features:
+  - machine_id
+  - event_time_s
+  - trace_day
+  - dataset_split
+  - continuity_segment_id
+  - gap_seconds
+  - mem_gps
+  - mkpi
+  - mem_gps_null_count
+  - mkpi_null_count
+  - history_observation_count_30m
+  - future_observation_count_5m
+  - future_coverage_rate
+  - future_cpu_max_5m
+  - will_cpu_overload_next_5m
+
+forbidden_feature_patterns:
+  - "^future_"
+  - "^will_"
+  - "target"
+  - "label"
+
+class_weighting:
+  enabled: true
+  output_column: class_weight
+
+evaluation:
+  threshold_metric: f1
+  probability_thresholds: [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+  primary_metrics:
+    - pr_auc
+    - recall
+    - precision
+    - f1
+    - false_alerts_per_machine_hour
+
+baselines:
+  cpu_current_threshold: 70
+  cpu_recent_max_threshold: 75
+  cpu_trend_min_current: 60
+  cpu_trend_min_delta_5m: 10
+
+mlflow:
+  tracking_uri: http://127.0.0.1:5001
+  artifact_bucket: cloudopt-mlflow

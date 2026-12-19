@@ -1,0 +1,31 @@
+name: silver_machine_usage
+version: 1
+description: Mesures machine nettoyées et enrichies avec la qualité temporelle.
+storage:
+  format: parquet
+  path: data/silver/machine_usage
+  partition_columns: [trace_day]
+primary_key: [machine_id, event_time_s]
+columns:
+  machine_id: {type: string, nullable: false}
+  event_time_s: {type: long, nullable: false, minimum: 0}
+  cpu_util_percent: {type: long, nullable: false, minimum: 0, maximum: 100}
+  mem_util_percent: {type: long, nullable: false, minimum: 0, maximum: 100}
+  mem_gps: {type: double, nullable: true}
+  mkpi: {type: long, nullable: true}
+  net_in: {type: double, nullable: false}
+  net_out: {type: double, nullable: false}
+  disk_io_percent: {type: double, nullable: true, minimum: 0, maximum: 100}
+  disk_io_was_invalid: {type: boolean, nullable: false}
+  mem_gps_is_missing: {type: boolean, nullable: false}
+  mkpi_is_missing: {type: boolean, nullable: false}
+  trace_day: {type: integer, nullable: false, allowed: [0, 1, 2, 3, 4, 5, 6, 7]}
+  gap_seconds: {type: long, nullable: true, minimum: 1}
+  is_regular_interval: {type: boolean, nullable: false}
+  continuity_break: {type: boolean, nullable: false}
+  continuity_segment_id: {type: long, nullable: false, minimum: 1}
+rules:
+  - disk_io_was_invalid implique disk_io_percent NULL
+  - mem_gps_is_missing correspond exactement à mem_gps NULL
+  - mkpi_is_missing correspond exactement à mkpi NULL
+  - is_regular_interval est vrai pour le premier point ou lorsque gap_seconds vaut 10

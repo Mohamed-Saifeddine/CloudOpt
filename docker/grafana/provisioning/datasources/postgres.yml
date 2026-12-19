@@ -1,0 +1,14 @@
+apiVersion: 1
+datasources:
+  - name: CloudOpt PostgreSQL
+    uid: cloudopt-postgres
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: cloudopt
+    isDefault: true
+    jsonData:
+      database: cloudopt
+      sslmode: disable
+      postgresVersion: 1700
+    secureJsonData:
+      password: ${CLOUDOPT_DB_PASSWORD}

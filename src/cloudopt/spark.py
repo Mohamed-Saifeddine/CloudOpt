@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 
@@ -33,6 +34,11 @@ from pyspark.sql import SparkSession  # noqa: E402
 
 def build_spark_session(app_name: str) -> SparkSession:
     """Return the Spark session used by batch preprocessing pipelines."""
+    # Keep Python workers aligned with the active virtual environment. macOS can
+    # otherwise fall back to the Command Line Tools Python, which is incompatible
+    # with the PySpark package installed in this project.
+    os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
+    os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
     return (
         SparkSession.builder
         .appName(app_name)
@@ -43,6 +49,8 @@ def build_spark_session(app_name: str) -> SparkSession:
         .config("spark.sql.adaptive.enabled", "true")
         .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
         .config("spark.sql.session.timeZone", "UTC")
+        .config("spark.pyspark.python", os.environ["PYSPARK_PYTHON"])
+        .config("spark.pyspark.driver.python", os.environ["PYSPARK_DRIVER_PYTHON"])
         .config("spark.ui.enabled", "false")
         .getOrCreate()
     )

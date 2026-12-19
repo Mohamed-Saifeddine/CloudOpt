@@ -5,7 +5,12 @@
 **/__pycache__
 **/*.pyc
 **/.ipynb_checkpoints
-data/raw
+data/
+output/
+reports/
+airflow/
+docker/postgres/
+docker/grafana/
 spark-warehouse
 metastore_db
 derby.log

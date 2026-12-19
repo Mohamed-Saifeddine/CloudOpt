@@ -1,0 +1,54 @@
+name: quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install lightweight CI dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyspark==4.2.0 PyYAML pytest
+
+      - name: Compile Python
+        run: python -m compileall -q src scripts reports tests
+
+      - name: Validate YAML contracts
+        run: python scripts/validate_contracts.py
+
+      - name: Validate notebooks
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for path in Path("notebooks").glob("*.ipynb"):
+              notebook = json.loads(path.read_text())
+              assert notebook["nbformat"] == 4, path
+              for index, cell in enumerate(notebook["cells"]):
+                  if cell["cell_type"] == "code":
+                      compile("".join(cell["source"]), f"{path}:cell-{index}", "exec")
+          PY
+
+      - name: Run synthetic tests
+        env:
+          PYTHONPATH: src
+        run: pytest -q
