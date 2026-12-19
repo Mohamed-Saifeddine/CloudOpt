@@ -1,0 +1,80 @@
+{
+  "last_run_id": "90cb6544422c44aaadcaad86e508c5c9",
+  "bronze_root": "s3a://cloudopt-bronze",
+  "tables": {
+    "machine_meta": {
+      "rows": 17592,
+      "corrupt_rows": 0,
+      "null_machine_id_rows": 0,
+      "source_files": 1,
+      "delta_version": 0,
+      "delta_operation": "WRITE",
+      "columns": [
+        "machine_id",
+        "time_stamp",
+        "failure_domain_1",
+        "failure_domain_2",
+        "cpu_num",
+        "mem_size",
+        "status",
+        "_corrupt_record",
+        "_ingested_at",
+        "_source",
+        "_source_file",
+        "_ingest_run_id"
+      ],
+      "run_id": "90cb6544422c44aaadcaad86e508c5c9",
+      "ingested_at": "2026-12-19T23:17:59+00:00",
+      "mode": "overwrite",
+      "source_path": "/workspace/data/raw/extracted/machine_meta.csv",
+      "source_bytes": 552566,
+      "target": "s3a://cloudopt-bronze/machine_meta"
+    },
+    "machine_usage": {
+      "rows": 246934820,
+      "corrupt_rows": 0,
+      "null_machine_id_rows": 0,
+      "source_files": 1,
+      "delta_version": 0,
+      "delta_operation": "WRITE",
+      "columns": [
+        "machine_id",
+        "time_stamp",
+        "cpu_util_percent",
+        "mem_util_percent",
+        "mem_gps",
+        "mkpi",
+        "net_in",
+        "net_out",
+        "disk_io_percent",
+        "_corrupt_record",
+        "_ingested_at",
+        "_source",
+        "_source_file",
+        "_ingest_run_id"
+      ],
+      "run_id": "90cb6544422c44aaadcaad86e508c5c9",
+      "ingested_at": "2026-12-19T23:17:59+00:00",
+      "mode": "overwrite",
+      "source_path": "/workspace/data/raw/extracted/machine_usage.csv",
+      "source_bytes": 8996532344,
+      "target": "s3a://cloudopt-bronze/machine_usage"
+    }
+  },
+  "download_manifest": {
+    "machine_meta": {
+      "archive": "machine_meta.tar.gz",
+      "bytes": 92432,
+      "sha256": "b5b1b786b22cd413a3674b8f2ebfb2f02fac991c95df537f363ef2797c8f6d55",
+      "official_sha256": "b5b1b786b22cd413a3674b8f2ebfb2f02fac991c95df537f363ef2797c8f6d55",
+      "verified_at": "2026-12-19T23:17:35+00:00"
+    },
+    "machine_usage": {
+      "archive": "machine_usage.tar.gz",
+      "bytes": 1774523160,
+      "sha256": "3e6ee87fd204bb85b9e234c5c75a5096580fdabc8f085b224033080090753a7a",
+      "official_sha256": "3e6ee87fd204bb85b9e234c5c75a5096580fdabc8f085b224033080090753a7a",
+      "verified_at": "2026-12-19T23:17:36+00:00"
+    }
+  }
+}
