@@ -144,3 +144,17 @@ def evaluate_histogram(
     else:
         chosen = confusion_at(histogram, fixed_threshold, seconds_per_row=seconds_per_row)
     return {"summary": summary, "sweep": sweep, "chosen": chosen}
+
+
+def budget_threshold(histogram: Histogram, max_false_alerts_per_machine_hour: float, *,
+                     seconds_per_row: float) -> dict:
+    """Lowest threshold (multiple of 1/SCORE_BINS) whose false alerts stay within the budget.
+
+    False alerts only fall when the threshold rises, so the lowest threshold that keeps
+    them within the budget is the one with the highest recall under that budget.
+    """
+    for cut in range(SCORE_BINS + 1):
+        point = confusion_at(histogram, cut / SCORE_BINS, seconds_per_row=seconds_per_row)
+        if point["false_alerts_per_machine_hour"] <= max_false_alerts_per_machine_hour:
+            return point
+    return confusion_at(histogram, 1.0, seconds_per_row=seconds_per_row)

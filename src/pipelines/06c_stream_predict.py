@@ -137,6 +137,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--alert-topic", default=ALERT_TOPIC)
     parser.add_argument("--silver-root", default=DEFAULT_SILVER_ROOT)
     parser.add_argument("--alias", default=None, help="model alias (default: mlflow.champion_alias)")
+    parser.add_argument("--threshold-tag", default="threshold",
+                        help="model version tag holding the alert threshold: threshold (F1 on validation, default) "
+                             "or operating_threshold (false-alert budget, 05d_operating_threshold.py)")
     parser.add_argument("--trigger-seconds", type=int, default=10)
     parser.add_argument("--max-offsets", type=int, default=60_000, help="Kafka messages per batch at most")
     parser.add_argument("--max-batches", type=int, default=None)
@@ -148,7 +151,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def load_champion(config: dict, alias: str):
+def load_champion(config: dict, alias: str, threshold_tag: str = "threshold"):
     import mlflow
     import mlflow.spark
     from mlflow.tracking import MlflowClient
@@ -156,10 +159,12 @@ def load_champion(config: dict, alias: str):
     mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", config["mlflow"]["tracking_uri"]))
     name = config["mlflow"]["registered_model_name"]
     version = MlflowClient().get_model_version_by_alias(name, alias)
-    threshold = float(version.tags["threshold"])
+    if threshold_tag not in version.tags:
+        raise SystemExit(f"[06c] model version {version.version} has no tag {threshold_tag!r}")
+    threshold = float(version.tags[threshold_tag])
     model = mlflow.spark.load_model(f"models:/{name}@{alias}", dfs_tmpdir=str(STREAM_DIR / "tmp"))
     print(f"[06c] model {name} v{version.version} (@{alias}, round {version.tags.get('round', '?')}), "
-          f"threshold {threshold}", flush=True)
+          f"threshold {threshold} (tag {threshold_tag})", flush=True)
     return model, str(version.version), threshold
 
 
@@ -230,7 +235,7 @@ def main() -> None:
         print("[06c] reset: checkpoint, state and live tables dropped", flush=True)
     postgres.execute(*DDL)
 
-    model, model_version, threshold = load_champion(config, alias)
+    model, model_version, threshold = load_champion(config, alias, args.threshold_tag)
     meta = read_delta(spark, f"{args.silver_root.rstrip('/')}/machine_meta").cache()
     print(f"[06c] machine_meta: {meta.count():,} machines", flush=True)
     state = State(spark, state_dir)

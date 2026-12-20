@@ -142,5 +142,28 @@ strictement meilleur ; l'ancien champion garde l'alias `@previous_champion`. Rap
 docker compose exec notebook python src/pipelines/05c_promote_champion.py --round r2
 ```
 
+## Seuil d'exploitation (`05d`)
+
+Le seuil du champion (`threshold`, 0,90) maximise le F1 sur la validation, mais laisse environ
+4 fausses alertes par machine-heure. `05d_operating_threshold.py --max-false-alerts 2` choisit, sur
+la validation seulement, le seuil le plus bas qui tient ce budget (donc le meilleur rappel sous ce
+budget), puis lit le test une fois à ce seuil figé. Résultat pour le champion v2 :
+
+| Jour | Seuil | Précision | Rappel | F1 | Fausses alertes / machine-heure |
+|---|---:|---:|---:|---:|---:|
+| validation | 0,900 (F1 max) | 0,524 | 0,548 | 0,536 | 4,35 |
+| validation | 0,938 (budget 2) | 0,663 | 0,447 | 0,534 | 1,99 |
+| test | 0,900 (F1 max) | 0,776 | 0,811 | 0,793 | 6,61 |
+| test | 0,938 (budget 2) | 0,860 | 0,751 | 0,802 | 3,46 |
+
+Le F1 ne bouge presque pas, et les fausses alertes sont divisées par deux. Le seuil est rangé sur
+la version du modèle (tag `operating_threshold`) ; le streaming l'utilise avec
+`06c_stream_predict.py --threshold-tag operating_threshold`. Le jour 7 a trois fois plus de
+surcharges que le jour 6 : le budget, tenu sur la validation, y donne 3,5 fausses alertes.
+
+```bash
+docker compose exec notebook python src/pipelines/05d_operating_threshold.py --max-false-alerts 2
+```
+
 Dans MLflow, filtrer `tags.round = 'r2'`, ou comparer les deux tours avec
 `tags.round IN ('baseline', 'r2')`.
