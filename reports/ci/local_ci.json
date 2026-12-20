@@ -1,0 +1,14 @@
+{
+  "generated_at_utc": "2026-12-20T19:40:00+00:00",
+  "note": "Étapes de .github/workflows/quality.yml rejouées en local sur une copie propre du dépôt (fichiers suivis et nouveaux, sans data/ ni models/).",
+  "steps": {
+    "static : compileall": "réussi",
+    "static : ruff (E9, F63, F7, F82, F401, F811, F841)": "réussi (2 problèmes corrigés : import inutilisé, variable inutilisée)",
+    "static : validate_contracts.py": "réussi : 3 contrats et références croisées",
+    "static : notebooks, suites GX, tableaux de bord Grafana": "réussi",
+    "static : docker compose --profile \"*\" config (.env.example)": "réussi",
+    "tests : pytest (Python 3.12, PySpark 4.2.0, Java 21, GX 1.25)": "57 réussis, 1 ignoré (test du DAG, couvert par le job airflow-dag)",
+    "airflow-dag : tests/test_airflow_dag.py (Airflow 3.4.1)": "3 réussis"
+  },
+  "github_run": null
+}

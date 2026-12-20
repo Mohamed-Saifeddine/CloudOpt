@@ -1,15 +1,80 @@
 name: quality
 
+# CloudOpt CI: static checks, Spark tests on synthetic data, and the Airflow DAG.
+# No job reads the real trace or starts the Docker stack: everything runs on small
+# synthetic frames, in a few minutes.
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  tests:
+  static:
+    name: static checks (lint, contracts, configs)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install lightweight tools
+        run: python -m pip install --upgrade pip && python -m pip install "ruff>=0.15,<1" PyYAML "jsonschema>=4,<5"
+
+      - name: Compile Python
+        run: python -m compileall -q src scripts reports tests airflow
+
+      - name: Lint (syntax errors, undefined names, unused imports and variables)
+        run: ruff check --select E9,F63,F7,F82,F401,F811,F841 --target-version py312 --output-format github src scripts tests airflow reports
+
+      - name: Validate YAML contracts and the modeling configuration
+        run: python scripts/validate_contracts.py
+
+      - name: Validate notebooks, Great Expectations suites and Grafana dashboards
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for path in Path("notebooks").glob("*.ipynb"):
+              notebook = json.loads(path.read_text())
+              assert notebook["nbformat"] == 4, path
+              for index, cell in enumerate(notebook["cells"]):
+                  if cell["cell_type"] == "code":
+                      compile("".join(cell["source"]), f"{path}:cell-{index}", "exec")
+          for path in Path("gx/expectations").glob("*.json"):
+              suite = json.loads(path.read_text())
+              assert suite.get("expectations"), f"{path}: empty suite"
+          for path in Path("docker/grafana/provisioning/dashboards/json").glob("*.json"):
+              dashboard = json.loads(path.read_text())
+              assert dashboard["uid"] and dashboard["panels"], path
+              ids = [panel["id"] for panel in dashboard["panels"]]
+              assert len(ids) == len(set(ids)), f"{path}: duplicate panel ids"
+          print("notebooks, GX suites and dashboards OK")
+          PY
+
+      - name: Validate docker-compose.yml (every profile)
+        run: |
+          cp .env.example .env
+          docker compose --profile "*" config --quiet
+
+  tests:
+    name: Spark tests (synthetic data)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -23,32 +88,47 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Install lightweight CI dependencies
+      - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pyspark==4.2.0 PyYAML pytest
+          python -m pip install pyspark==4.2.0 PyYAML pytest "jsonschema>=4,<5" great-expectations==1.25.0 "pandas>=2.3,<3" "pyarrow>=18,<21"
 
-      - name: Compile Python
-        run: python -m compileall -q src scripts reports tests
-
-      - name: Validate YAML contracts
-        run: python scripts/validate_contracts.py
-
-      - name: Validate notebooks
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          for path in Path("notebooks").glob("*.ipynb"):
-              notebook = json.loads(path.read_text())
-              assert notebook["nbformat"] == 4, path
-              for index, cell in enumerate(notebook["cells"]):
-                  if cell["cell_type"] == "code":
-                      compile("".join(cell["source"]), f"{path}:cell-{index}", "exec")
-          PY
-
-      - name: Run synthetic tests
+      - name: Run the test suite
         env:
           PYTHONPATH: src
-        run: pytest -q
+          CLOUDOPT_SPARK_MASTER: local[2]
+          CLOUDOPT_SPARK_DRIVER_MEMORY: 2g
+        run: pytest -q -rs --junitxml=reports/pytest.xml
+
+      - name: Upload the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report
+          path: reports/pytest.xml
+
+  airflow-dag:
+    name: Airflow DAG imports and order
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Airflow 3.4.1 (same version as the stack) with its constraints
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "apache-airflow==3.4.1" apache-airflow-providers-docker pytest \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt"
+
+      - name: Test the DAG
+        env:
+          AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+          AIRFLOW_HOME: ${{ runner.temp }}/airflow
+        run: |
+          airflow db migrate > /dev/null
+          python -m pytest -q -p no:cacheprovider tests/test_airflow_dag.py -o addopts="" --confcutdir=tests --noconftest

@@ -46,7 +46,6 @@ def test_valid_silver_passes(spark, tmp_path):
 
 def test_duplicate_key_and_cpu_out_of_range_block(spark, tmp_path):
     summary = _run(spark, tmp_path, [_row(0), _row(10), _row(10, cpu=140)])
-    failed = {(f["expectation"], f["severity"]) for f in summary["failures"]}
     columns = {f["kwargs"].get("column") for f in summary["failures"] if f["severity"] == "critical"}
     assert {"duplicate_keys", "cpu_util_percent__outside_0_100"} <= columns
     assert summary["blocking"]
