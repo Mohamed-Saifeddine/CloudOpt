@@ -348,9 +348,12 @@ services:
       SUPERSET_DB_PASSWORD: ${SUPERSET_DB_PASSWORD:-superset}
       SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER:-admin}
       SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:-admin}
+      # Read by cloudopt_dashboards.py to register the cloudopt database (schema gold).
+      CLOUDOPT_DB_PASSWORD: ${CLOUDOPT_DB_PASSWORD:-cloudopt}
     volumes: &superset-volumes
       - ./docker/superset/superset_config.py:/app/pythonpath/superset_config.py:ro
       - ./docker/superset/init.sh:/app/docker/cloudopt-init.sh:ro
+      - ./docker/superset/cloudopt_dashboards.py:/app/docker/cloudopt_dashboards.py:ro
     depends_on:
       postgres:
         condition: service_healthy

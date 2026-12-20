@@ -1,0 +1,13 @@
+# Dashboards CloudOpt chargés au démarrage de Grafana depuis ./json.
+# Grafana relit le dossier toutes les 30 s : un JSON modifié s'applique sans redémarrage.
+apiVersion: 1
+providers:
+  - name: CloudOpt
+    folder: CloudOpt
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+      foldersFromFilesStructure: false
