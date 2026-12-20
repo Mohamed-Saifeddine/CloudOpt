@@ -16,9 +16,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY --from=java /opt/java/openjdk /opt/java/openjdk
 ENV PATH=/opt/java/openjdk/bin:${PATH}
 
-COPY --chmod=644 requirements.txt /tmp/requirements.txt
+# requirements-dev.txt (pytest, jsonschema) lets the tests run inside the container.
+COPY --chmod=644 requirements.txt requirements-dev.txt /tmp/
 RUN python -m pip install --upgrade pip \
-    && python -m pip install -r /tmp/requirements.txt
+    && python -m pip install -r /tmp/requirements.txt -r /tmp/requirements-dev.txt
 
 # Bake the Delta and S3A jars into PySpark so that the driver, the workers and
 # Airflow-submitted jobs run offline with identical versions.

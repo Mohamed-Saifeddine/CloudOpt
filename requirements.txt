@@ -9,3 +9,6 @@ pyarrow>=18,<21
 boto3>=1.42,<2
 mlflow-skinny==3.18.2
 PyYAML>=6,<7
+# Data-quality layer (src/cloudopt/quality.py). Installed without the [spark] extra,
+# which still caps pyspark below 4.2; the core package works with PySpark 4.2.
+great-expectations==1.25.0

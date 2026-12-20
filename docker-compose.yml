@@ -162,7 +162,10 @@ services:
     environment:
       <<: *spark-env
       MLFLOW_TRACKING_URI: http://mlflow:5000
-      CLOUDOPT_SPARK_DRIVER_MEMORY: ${NOTEBOOK_SPARK_DRIVER_MEMORY:-4g}
+      # Docker Desktop has 7.75 GiB for all the containers: a 2 GB driver on 2 cores
+      # leaves room for MinIO, PostgreSQL and MLflow. Spark spills to disk instead.
+      CLOUDOPT_SPARK_DRIVER_MEMORY: ${NOTEBOOK_SPARK_DRIVER_MEMORY:-2g}
+      CLOUDOPT_SPARK_MASTER: ${NOTEBOOK_SPARK_MASTER:-local[2]}
     ports:
       - "${JUPYTER_PORT:-8888}:8888"
       - "${NOTEBOOK_SPARK_UI_PORT:-4040}:4040"

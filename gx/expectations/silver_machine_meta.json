@@ -1,0 +1,201 @@
+{
+  "expectations": [
+    {
+      "id": "cc80e964-92f2-44f2-b7c1-460a844e845b",
+      "kwargs": {
+        "column_set": [
+          "machine_id",
+          "meta_first_seen_s",
+          "meta_last_seen_s",
+          "meta_event_count",
+          "failure_domain_1",
+          "failure_domain_2",
+          "cpu_num",
+          "mem_size",
+          "status"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_table_columns_to_match_set"
+    },
+    {
+      "id": "18b1b94a-af0e-4415-a693-07c080a62c91",
+      "kwargs": {
+        "min_value": 1
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_table_row_count_to_be_between"
+    },
+    {
+      "id": "75d48b68-c45f-44cf-8cdd-69c28cc7a848",
+      "kwargs": {
+        "column": "machine_id"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "394d7c63-4f58-4fb1-ad66-beee46ee93e4",
+      "kwargs": {
+        "column": "machine_id"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_unique"
+    },
+    {
+      "id": "08d21400-db08-499a-b916-176468dda937",
+      "kwargs": {
+        "column": "meta_first_seen_s",
+        "max_value": 691200.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "ba6021f3-b496-4785-8916-4b571036965a",
+      "kwargs": {
+        "column": "meta_last_seen_s",
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "9b1fc4a0-da6b-4df3-9e85-a77a9469aa16",
+      "kwargs": {
+        "column": "meta_last_seen_s",
+        "max_value": 691200.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "986e4f34-a480-4b70-9d97-4428085a6946",
+      "kwargs": {
+        "column_A": "meta_last_seen_s",
+        "column_B": "meta_first_seen_s",
+        "or_equal": true
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_pair_values_a_to_be_greater_than_b"
+    },
+    {
+      "id": "3d918412-e6d6-4f05-b2bd-2e4a75cefb02",
+      "kwargs": {
+        "column": "meta_first_seen_s"
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "c32a8321-85cc-4770-9260-9ae8da00e2a8",
+      "kwargs": {
+        "column": "meta_last_seen_s"
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "76ff86c0-4d64-4e5d-910a-b6474608a7fb",
+      "kwargs": {
+        "column": "meta_event_count"
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "2bef8691-e25b-44e4-b135-edc8e12d2d96",
+      "kwargs": {
+        "column": "meta_event_count",
+        "min_value": 1.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "750f3346-d388-40f0-a653-254d44062d85",
+      "kwargs": {
+        "column": "failure_domain_1"
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "217e7ff9-a5cc-42b1-bcdd-f082b48edc4b",
+      "kwargs": {
+        "column": "failure_domain_2"
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "5afc53d9-f1d9-4e87-9247-4b961ae5a5a3",
+      "kwargs": {
+        "column": "cpu_num"
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "b9038253-f968-43b0-ad10-77b2427737b0",
+      "kwargs": {
+        "column": "cpu_num",
+        "min_value": 1.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "08afd35a-e4e6-4642-b72b-8b7a594f844c",
+      "kwargs": {
+        "column": "mem_size"
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "f7c45fe9-5a54-4bbe-9baf-5733bc033189",
+      "kwargs": {
+        "column": "mem_size",
+        "min_value": 1.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "725133a6-96c0-412f-afe4-eecefeed0ac0",
+      "kwargs": {
+        "column": "status"
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_not_be_null"
+    }
+  ],
+  "id": "5cee90c8-0f57-4761-a4d5-72d6ab09de7a",
+  "meta": {
+    "great_expectations_version": "1.25.0"
+  },
+  "name": "silver_machine_meta",
+  "notes": null
+}

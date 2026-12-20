@@ -1,0 +1,315 @@
+{
+  "expectations": [
+    {
+      "description": "au moins un jour de mesures",
+      "id": "bcc79f86-c630-4354-9852-528b400d0264",
+      "kwargs": {
+        "min_value": 1
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_table_row_count_to_be_between"
+    },
+    {
+      "description": "chaque jour contient des lignes",
+      "id": "82544292-ae4e-4001-abce-c69a3b92ded1",
+      "kwargs": {
+        "column": "rows",
+        "min_value": 1.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "colonnes de Silver = colonnes du contrat",
+      "id": "b059276a-294a-49ee-9595-141bbcd3eeb2",
+      "kwargs": {
+        "column": "schema_mismatch",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "couple (machine_id, event_time_s) unique",
+      "id": "d537c092-805e-4e77-972e-2a3ad6abd983",
+      "kwargs": {
+        "column": "duplicate_keys",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "jours de la trace",
+      "id": "4dbea034-640a-48e9-8516-31f4ab521f4f",
+      "kwargs": {
+        "column": "trace_day",
+        "value_set": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "description": "lignes avec machine_id NULL : 0 attendu",
+      "id": "f2112695-d7d5-47e5-9561-c1fab8f387c4",
+      "kwargs": {
+        "column": "machine_id__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec event_time_s NULL : 0 attendu",
+      "id": "98ef17ee-f7e0-4714-9432-f70aa6eeebac",
+      "kwargs": {
+        "column": "event_time_s__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec cpu_util_percent NULL : 0 attendu",
+      "id": "16d05dbb-ebb7-4470-9dba-e43a0b530a14",
+      "kwargs": {
+        "column": "cpu_util_percent__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec mem_util_percent NULL : 0 attendu",
+      "id": "0b1bc073-6bf4-4b7b-9cc8-58ed4c7de2e2",
+      "kwargs": {
+        "column": "mem_util_percent__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec cpu_util_percent hors de 0-100 : 0 attendu",
+      "id": "b84110b4-c4e6-4e67-9f33-6631dcb0ae90",
+      "kwargs": {
+        "column": "cpu_util_percent__outside_0_100",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec mem_util_percent hors de 0-100 : 0 attendu",
+      "id": "562e5207-4879-46c9-9cea-95eb3a971931",
+      "kwargs": {
+        "column": "mem_util_percent__outside_0_100",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec disk_io_percent non NULL hors de 0-100 : 0 attendu",
+      "id": "9e3c8546-c9a2-4f30-9907-a4de8c8283bd",
+      "kwargs": {
+        "column": "disk_io_percent__outside_0_100",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec event_time_s hors de 0-691200 : 0 attendu",
+      "id": "ecb2b17e-2e50-490c-88da-b457afd9ec4a",
+      "kwargs": {
+        "column": "event_time_s__outside_trace",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec net_in NULL (contrat) : 0 attendu",
+      "id": "59056db0-252b-4842-9490-6496feef1b28",
+      "kwargs": {
+        "column": "net_in__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec net_out NULL (contrat) : 0 attendu",
+      "id": "4fe46724-1f84-4576-8a92-a838385f3fdc",
+      "kwargs": {
+        "column": "net_out__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec disk_io_was_invalid NULL (contrat) : 0 attendu",
+      "id": "f2cedfc3-de74-45a4-81f3-feee226ee14b",
+      "kwargs": {
+        "column": "disk_io_was_invalid__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec mem_gps_is_missing NULL (contrat) : 0 attendu",
+      "id": "99bb6069-6303-45f3-8d1d-fcf09901e96b",
+      "kwargs": {
+        "column": "mem_gps_is_missing__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec mkpi_is_missing NULL (contrat) : 0 attendu",
+      "id": "833b259e-c41d-4aed-81d5-e5bb32dd9c89",
+      "kwargs": {
+        "column": "mkpi_is_missing__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec trace_day NULL (contrat) : 0 attendu",
+      "id": "bfa7407f-09ee-4077-a1ca-2996c2e986de",
+      "kwargs": {
+        "column": "trace_day__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec trace_day hors de [0, 1, 2, 3, 4, 5, 6, 7] (contrat) : 0 attendu",
+      "id": "d09030ea-d207-4b56-85a2-f3293fac92bf",
+      "kwargs": {
+        "column": "trace_day__not_allowed",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec gap_seconds hors de [1, None] (contrat) : 0 attendu",
+      "id": "641006ca-2994-4f9a-836e-52622f65ae3a",
+      "kwargs": {
+        "column": "gap_seconds__outside_contract",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec is_regular_interval NULL (contrat) : 0 attendu",
+      "id": "7ba2ca45-eb54-419b-b9ec-4e662baebdf0",
+      "kwargs": {
+        "column": "is_regular_interval__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec continuity_break NULL (contrat) : 0 attendu",
+      "id": "85cfc54d-6cbc-4d53-81e5-4977a904301d",
+      "kwargs": {
+        "column": "continuity_break__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec continuity_segment_id NULL (contrat) : 0 attendu",
+      "id": "34312586-edb0-47ae-9b15-98c66986ce57",
+      "kwargs": {
+        "column": "continuity_segment_id__null",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "description": "lignes avec continuity_segment_id hors de [1, None] (contrat) : 0 attendu",
+      "id": "00df090b-2804-47de-81f4-5a2e98e915d9",
+      "kwargs": {
+        "column": "continuity_segment_id__outside_contract",
+        "max_value": 0.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "warning",
+      "type": "expect_column_values_to_be_between"
+    }
+  ],
+  "id": "c8e8ebf4-381e-4828-8538-506624af2831",
+  "meta": {
+    "great_expectations_version": "1.25.0"
+  },
+  "name": "silver_machine_usage",
+  "notes": null
+}

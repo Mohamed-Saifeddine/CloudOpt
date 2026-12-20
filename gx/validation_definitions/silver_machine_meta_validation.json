@@ -1,0 +1,22 @@
+{
+  "data": {
+    "asset": {
+      "id": "8e9ecece-317d-4e0c-8acd-26798eb66b77",
+      "name": "silver_machine_meta"
+    },
+    "batch_definition": {
+      "id": "77e1923e-6b25-4b88-b1c0-1e8e023cc11a",
+      "name": "whole_table"
+    },
+    "datasource": {
+      "id": "bbc83da7-f302-4b6a-8b36-53ac25ad0ddc",
+      "name": "cloudopt_spark"
+    }
+  },
+  "id": "55bcfcee-a681-4101-b784-5b14e8cb903a",
+  "name": "silver_machine_meta_validation",
+  "suite": {
+    "id": "5cee90c8-0f57-4761-a4d5-72d6ab09de7a",
+    "name": "silver_machine_meta"
+  }
+}

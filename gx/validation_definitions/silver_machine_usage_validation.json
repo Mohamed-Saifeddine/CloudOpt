@@ -1,0 +1,22 @@
+{
+  "data": {
+    "asset": {
+      "id": "04bbf018-0adb-4189-b238-1676fe399a97",
+      "name": "silver_machine_usage"
+    },
+    "batch_definition": {
+      "id": "59f622a2-0f8b-4e51-b353-5f79690a2eb6",
+      "name": "whole_table"
+    },
+    "datasource": {
+      "id": "bbc83da7-f302-4b6a-8b36-53ac25ad0ddc",
+      "name": "cloudopt_spark"
+    }
+  },
+  "id": "57bdc3d0-31ac-40dd-bf1e-5f9a43335d4f",
+  "name": "silver_machine_usage_validation",
+  "suite": {
+    "id": "c8e8ebf4-381e-4828-8538-506624af2831",
+    "name": "silver_machine_usage"
+  }
+}
