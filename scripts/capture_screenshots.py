@@ -95,6 +95,7 @@ def airflow(page) -> None:
 SHOTS = {
     "grafana_gold": (GRAFANA, lambda p: grafana(p, "cloudopt-gold"), (1600, 1300)),
     "grafana_live": (GRAFANA, lambda p: grafana(p, "cloudopt-live"), (1600, 1500)),
+    "grafana_live_perf": (GRAFANA, lambda p: (grafana(p, "cloudopt-live"), p.mouse.wheel(0, 2400), p.wait_for_timeout(6000)), (1600, 1100)),
     "superset_gold": (SUPERSET, superset, (1600, 1400)),
     "mlflow_runs": (MLFLOW, lambda p: (p.goto(f"{MLFLOW}/#/experiments/1/runs?workflowType=machine_learning&startTime=ALL&lifecycleFilter=Active"),
                                        p.wait_for_timeout(6000)), (1700, 1000)),

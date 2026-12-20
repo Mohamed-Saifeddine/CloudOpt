@@ -810,7 +810,7 @@
   },
   {
    "type": "row",
-   "title": "Contrôle après rejeu (06d_evaluate_stream.py)",
+   "title": "Performance en direct (vérité connue 5 min plus tard)",
    "id": 17,
    "collapsed": false,
    "gridPos": {
@@ -823,9 +823,9 @@
   },
   {
    "type": "stat",
-   "title": "Précision (streaming)",
+   "title": "Précision glissante",
    "id": 18,
-   "description": "",
+   "description": "Vérité connue 5 min après : pour chaque prédiction de plus de 5 min, le CPU de la machine a-t-il atteint 80 % dans les 5 minutes suivantes ? Lu dans le flux lui-même (live.predictions). Approximation de la cible Gold (qui exige aussi 90 % de mesures dans ces 5 minutes).",
    "datasource": {
     "type": "grafana-postgresql-datasource",
     "uid": "cloudopt-postgres"
@@ -846,13 +846,281 @@
      "editorMode": "code",
      "format": "table",
      "rawQuery": true,
+     "rawSql": "WITH s AS (SELECT event_ts, event_time_s, predicted_overload, has_sufficient_history, max(cpu_util_percent) OVER (PARTITION BY machine_id ORDER BY event_time_s RANGE BETWEEN 10 FOLLOWING AND 300 FOLLOWING) AS futur_cpu_max, max(event_time_s) OVER () AS dernier_t FROM live.predictions WHERE $__timeFilter(event_ts)) SELECT sum((predicted_overload AND futur_cpu_max >= 80)::int)::float / nullif(sum(predicted_overload::int), 0) FROM s WHERE has_sufficient_history AND futur_cpu_max IS NOT NULL AND event_time_s <= dernier_t - 300"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 1,
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.5
+       },
+       {
+        "color": "green",
+        "value": 0.65
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Rappel glissant",
+   "id": 19,
+   "description": "Vérité connue 5 min après : pour chaque prédiction de plus de 5 min, le CPU de la machine a-t-il atteint 80 % dans les 5 minutes suivantes ? Lu dans le flux lui-même (live.predictions). Approximation de la cible Gold (qui exige aussi 90 % de mesures dans ces 5 minutes).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "cloudopt-postgres"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 4,
+    "y": 41
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "cloudopt-postgres"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH s AS (SELECT event_ts, event_time_s, predicted_overload, has_sufficient_history, max(cpu_util_percent) OVER (PARTITION BY machine_id ORDER BY event_time_s RANGE BETWEEN 10 FOLLOWING AND 300 FOLLOWING) AS futur_cpu_max, max(event_time_s) OVER () AS dernier_t FROM live.predictions WHERE $__timeFilter(event_ts)) SELECT sum((predicted_overload AND futur_cpu_max >= 80)::int)::float / nullif(sum((futur_cpu_max >= 80)::int), 0) FROM s WHERE has_sufficient_history AND futur_cpu_max IS NOT NULL AND event_time_s <= dernier_t - 300"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 1,
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.5
+       },
+       {
+        "color": "green",
+        "value": 0.75
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Prédictions déjà vérifiables",
+   "id": 20,
+   "description": "Vérité connue 5 min après : pour chaque prédiction de plus de 5 min, le CPU de la machine a-t-il atteint 80 % dans les 5 minutes suivantes ? Lu dans le flux lui-même (live.predictions). Approximation de la cible Gold (qui exige aussi 90 % de mesures dans ces 5 minutes).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "cloudopt-postgres"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 8,
+    "x": 0,
+    "y": 45
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "cloudopt-postgres"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH s AS (SELECT event_ts, event_time_s, predicted_overload, has_sufficient_history, max(cpu_util_percent) OVER (PARTITION BY machine_id ORDER BY event_time_s RANGE BETWEEN 10 FOLLOWING AND 300 FOLLOWING) AS futur_cpu_max, max(event_time_s) OVER () AS dernier_t FROM live.predictions WHERE $__timeFilter(event_ts)) SELECT count(*) FROM s WHERE has_sufficient_history AND futur_cpu_max IS NOT NULL AND event_time_s <= dernier_t - 300"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 0,
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Précision et rappel par tranche de 10 min de trace",
+   "id": 21,
+   "description": "Vérité connue 5 min après : pour chaque prédiction de plus de 5 min, le CPU de la machine a-t-il atteint 80 % dans les 5 minutes suivantes ? Lu dans le flux lui-même (live.predictions). Approximation de la cible Gold (qui exige aussi 90 % de mesures dans ces 5 minutes).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "cloudopt-postgres"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 16,
+    "x": 8,
+    "y": 41
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "cloudopt-postgres"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "WITH s AS (SELECT event_ts, event_time_s, predicted_overload, has_sufficient_history, max(cpu_util_percent) OVER (PARTITION BY machine_id ORDER BY event_time_s RANGE BETWEEN 10 FOLLOWING AND 300 FOLLOWING) AS futur_cpu_max, max(event_time_s) OVER () AS dernier_t FROM live.predictions WHERE $__timeFilter(event_ts)) SELECT date_bin('10 minutes', event_ts, timestamp '1970-01-01') AS time, sum((predicted_overload AND futur_cpu_max >= 80)::int)::float / nullif(sum(predicted_overload::int), 0) AS \"précision\", sum((predicted_overload AND futur_cpu_max >= 80)::int)::float / nullif(sum((futur_cpu_max >= 80)::int), 0) AS \"rappel\" FROM s WHERE has_sufficient_history AND futur_cpu_max IS NOT NULL AND event_time_s <= dernier_t - 300 GROUP BY 1 ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "spanNulls": false
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "Contrôle après rejeu (06d_evaluate_stream.py)",
+   "id": 22,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 49
+   },
+   "panels": []
+  },
+  {
+   "type": "stat",
+   "title": "Précision (streaming)",
+   "id": 23,
+   "description": "",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "cloudopt-postgres"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 0,
+    "y": 50
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "cloudopt-postgres"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
      "rawSql": "SELECT precision FROM live.stream_evaluation"
     }
    ],
    "fieldConfig": {
     "defaults": {
      "unit": "percentunit",
-     "decimals": 3,
+     "decimals": 1,
      "color": {
       "mode": "thresholds"
      },
@@ -886,7 +1154,7 @@
   {
    "type": "stat",
    "title": "Rappel (streaming)",
-   "id": 19,
+   "id": 24,
    "description": "",
    "datasource": {
     "type": "grafana-postgresql-datasource",
@@ -896,7 +1164,7 @@
     "h": 4,
     "w": 4,
     "x": 4,
-    "y": 41
+    "y": 50
    },
    "targets": [
     {
@@ -914,7 +1182,7 @@
    "fieldConfig": {
     "defaults": {
      "unit": "percentunit",
-     "decimals": 3,
+     "decimals": 1,
      "color": {
       "mode": "thresholds"
      },
@@ -948,7 +1216,7 @@
   {
    "type": "stat",
    "title": "F1 (streaming)",
-   "id": 20,
+   "id": 25,
    "description": "",
    "datasource": {
     "type": "grafana-postgresql-datasource",
@@ -958,7 +1226,7 @@
     "h": 4,
     "w": 4,
     "x": 8,
-    "y": 41
+    "y": 50
    },
    "targets": [
     {
@@ -976,7 +1244,7 @@
    "fieldConfig": {
     "defaults": {
      "unit": "percentunit",
-     "decimals": 3,
+     "decimals": 1,
      "color": {
       "mode": "thresholds"
      },
@@ -1010,7 +1278,7 @@
   {
    "type": "stat",
    "title": "Alertes suivies d'une surcharge",
-   "id": 21,
+   "id": 26,
    "description": "",
    "datasource": {
     "type": "grafana-postgresql-datasource",
@@ -1020,7 +1288,7 @@
     "h": 4,
     "w": 4,
     "x": 12,
-    "y": 41
+    "y": 50
    },
    "targets": [
     {
@@ -1038,7 +1306,7 @@
    "fieldConfig": {
     "defaults": {
      "unit": "percentunit",
-     "decimals": 3,
+     "decimals": 1,
      "color": {
       "mode": "thresholds"
      },
@@ -1072,7 +1340,7 @@
   {
    "type": "stat",
    "title": "Parité streaming = batch",
-   "id": 22,
+   "id": 27,
    "description": "",
    "datasource": {
     "type": "grafana-postgresql-datasource",
@@ -1082,7 +1350,7 @@
     "h": 4,
     "w": 4,
     "x": 16,
-    "y": 41
+    "y": 50
    },
    "targets": [
     {
@@ -1134,7 +1402,7 @@
   {
    "type": "stat",
    "title": "Évalué à",
-   "id": 23,
+   "id": 28,
    "description": "",
    "datasource": {
     "type": "grafana-postgresql-datasource",
@@ -1144,7 +1412,7 @@
     "h": 4,
     "w": 4,
     "x": 20,
-    "y": 41
+    "y": 50
    },
    "targets": [
     {
@@ -1156,12 +1424,12 @@
      "editorMode": "code",
      "format": "table",
      "rawQuery": true,
-     "rawSql": "SELECT evaluated_at FROM live.stream_evaluation"
+     "rawSql": "SELECT to_char(evaluated_at, 'DD/MM HH24:MI') FROM live.stream_evaluation"
     }
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "dateTimeAsIso",
+     "unit": "short",
      "decimals": 0,
      "color": {
       "mode": "thresholds"
@@ -1183,7 +1451,7 @@
      "calcs": [
       "lastNotNull"
      ],
-     "fields": "",
+     "fields": "/.*/",
      "values": false
     },
     "colorMode": "value",
