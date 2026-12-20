@@ -1,0 +1,14 @@
+{
+  "comparison_id": "20261220-152426-15a650",
+  "generated_at_utc": "2026-12-20T15:25:09.514265+00:00",
+  "gold_table": "s3a://cloudopt-gold/overload_features",
+  "gold_version": 68,
+  "sample_table": "s3a://cloudopt-gold/ml_train_sample",
+  "sample_version": 5,
+  "fraction": 0.005,
+  "seed": 42,
+  "rows": 779760,
+  "positives": 23808,
+  "positive_rate_pct": 3.0532,
+  "duration_seconds": 48
+}

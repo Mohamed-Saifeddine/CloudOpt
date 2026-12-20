@@ -1,0 +1,63 @@
+[05b] chosen on validation: model gbt_slow (threshold 0.9), reference rule baseline_cpu_current
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/20 18:48:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+26/12/20 18:48:36 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[Stage 0:>                                                          (0 + 4) / 5][Stage 0:===============================================>           (4 + 1) / 5][Stage 2:====>                                                     (4 + 4) / 50][Stage 2:=========>                                                (8 + 4) / 50][Stage 2:==================>                                      (16 + 4) / 50][Stage 2:===============================>                         (28 + 4) / 50][Stage 2:=============================================>           (40 + 4) / 50][Stage 2:======================================================>  (48 + 2) / 50]                                                                                [Stage 3:=======>                                                  (4 + 4) / 30][Stage 3:=======================================>                 (21 + 4) / 30]                                                                                [05b] rule scored on test in 5 s
+26/12/20 18:48:42 WARN DAGScheduler: Broadcasting large task binary with size 2.7 MiB
+netlib-blas: JNI_OnLoad: dlopen(libblas.so.3) failed: libblas.so.3: cannot open shared object file: No such file or directory
+[Stage 37:>                                                        (0 + 4) / 30][Stage 37:=>                                                       (1 + 4) / 30][Stage 37:===>                                                     (2 + 4) / 30][Stage 37:=====>                                                   (3 + 4) / 30][Stage 37:=======>                                                 (4 + 4) / 30][Stage 37:=========>                                               (5 + 4) / 30][Stage 37:===========>                                             (6 + 4) / 30][Stage 37:=============>                                           (7 + 4) / 30][Stage 37:===============>                                         (8 + 4) / 30][Stage 37:=================>                                       (9 + 4) / 30][Stage 37:==================>                                     (10 + 4) / 30][Stage 37:====================>                                   (11 + 4) / 30][Stage 37:======================>                                 (12 + 4) / 30][Stage 37:============================>                           (15 + 4) / 30][Stage 37:===================================>                    (19 + 4) / 30][Stage 37:==============================================>         (25 + 4) / 30][Stage 37:==================================================>     (27 + 3) / 30][Stage 37:====================================================>   (28 + 2) / 30][Stage 37:======================================================> (29 + 1) / 30]26/12/20 18:52:27 WARN DAGScheduler: Broadcasting large task binary with size 2.6 MiB
+                                                                                [05b] model scored on test in 226 s
+🏃 View run regle-cpu-actuel-r2 at: http://mlflow:5000/#/experiments/1/runs/407af14556ba41549aecc6f9c26fadce
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+🏃 View run gbt-lent-r2 at: http://mlflow:5000/#/experiments/1/runs/e8eb1881f4754a90a03a0681b7d7aad7
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+26/12/20 18:52:28 ERROR Instrumentation: org.apache.hadoop.fs.UnsupportedFileSystemException: No FileSystem for scheme "mlflow-artifacts"
+	at org.apache.hadoop.fs.FileSystem.getFileSystemClass(FileSystem.java:3586)
+	at org.apache.hadoop.fs.FileSystem.createFileSystem(FileSystem.java:3617)
+	at org.apache.hadoop.fs.FileSystem$Cache.getInternal(FileSystem.java:3721)
+	at org.apache.hadoop.fs.FileSystem$Cache.get(FileSystem.java:3672)
+	at org.apache.hadoop.fs.FileSystem.get(FileSystem.java:558)
+	at org.apache.hadoop.fs.Path.getFileSystem(Path.java:373)
+	at org.apache.spark.ml.util.FileSystemOverwrite.handleOverwrite(ReadWrite.scala:834)
+	at org.apache.spark.ml.util.MLWriter.save(ReadWrite.scala:176)
+	at org.apache.spark.ml.PipelineModel$PipelineModelWriter.super$save(Pipeline.scala:368)
+	at org.apache.spark.ml.PipelineModel$PipelineModelWriter.$anonfun$save$4(Pipeline.scala:368)
+	at org.apache.spark.ml.MLEvents.withSaveInstanceEvent(events.scala:174)
+	at org.apache.spark.ml.MLEvents.withSaveInstanceEvent$(events.scala:169)
+	at org.apache.spark.ml.util.Instrumentation.withSaveInstanceEvent(Instrumentation.scala:44)
+	at org.apache.spark.ml.PipelineModel$PipelineModelWriter.$anonfun$save$3(Pipeline.scala:368)
+	at org.apache.spark.ml.PipelineModel$PipelineModelWriter.$anonfun$save$3$adapted(Pipeline.scala:368)
+	at org.apache.spark.ml.util.Instrumentation$.$anonfun$instrumented$1(Instrumentation.scala:226)
+	at scala.util.Try$.apply(Try.scala:217)
+	at org.apache.spark.ml.util.Instrumentation$.instrumented(Instrumentation.scala:226)
+	at org.apache.spark.ml.PipelineModel$PipelineModelWriter.save(Pipeline.scala:368)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Unknown Source)
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+	at py4j.Gateway.invoke(Gateway.java:282)
+	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+	at py4j.commands.CallCommand.execute(CallCommand.java:79)
+	at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)
+	at py4j.ClientServerConnection.run(ClientServerConnection.java:108)
+	at java.base/java.lang.Thread.run(Unknown Source)
+
+26/12/20 18:52:30 WARN TaskSetManager: Stage 58 contains a task of very large size (1266 KiB). The maximum recommended task size is 1000 KiB.
+Registered model 'cloudopt-cpu-overload' already exists. Creating a new version of this model...
+2026/12/20 18:52:31 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: cloudopt-cpu-overload, version 2
+Created version '2' of model 'cloudopt-cpu-overload'.
+🏃 View run gbt-lent-r2 at: http://mlflow:5000/#/experiments/1/runs/e8eb1881f4754a90a03a0681b7d7aad7
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+[05b] registered cloudopt-cpu-overload version 2 as @r2
+| Candidat | Split | PR-AUC | Précision | Rappel | F1 | Fausses alertes / machine-heure |
+|---|---|---:|---:|---:|---:|---:|
+| modèle gbt_slow | validation | 0.5405 | 0.5243 | 0.5484 | 0.5361 | 4.35 |
+| modèle gbt_slow | test | 0.8769 | 0.7761 | 0.8112 | 0.7933 | 6.61 |
+| règle baseline_cpu_current | validation | 0.1867 | 0.4196 | 0.4110 | 0.4152 | 4.97 |
+| règle baseline_cpu_current | test | 0.5346 | 0.7871 | 0.6438 | 0.7082 | 4.92 |

@@ -1,0 +1,91 @@
+{
+  "generated_at_utc": "2026-12-20T19:31:05.234693+00:00",
+  "registered_model": "cloudopt-cpu-overload",
+  "selection_metric": "val_f1",
+  "champion_before": {
+    "version": 2,
+    "run_id": "e8eb1881f4754a90a03a0681b7d7aad7",
+    "round": "r2",
+    "promoted_at": "2026-12-20T18:52:49.841474+00:00",
+    "replaced_version": "1",
+    "threshold": 0.9,
+    "metrics": {
+      "val_f1": 0.5360642538245434,
+      "val_pr_auc": 0.5404762226736869,
+      "val_precision": 0.5243034687894285,
+      "val_recall": 0.5483647639168147,
+      "val_false_alerts_per_machine_hour": 4.347030793524365,
+      "test_f1": 0.7932840268988637,
+      "test_pr_auc": 0.8768872035715393,
+      "test_precision": 0.7761157484786952,
+      "test_recall": 0.8112290383487626,
+      "test_false_alerts_per_machine_hour": 6.6084621273959865
+    }
+  },
+  "candidate": {
+    "version": 2,
+    "run_id": "e8eb1881f4754a90a03a0681b7d7aad7",
+    "round": "r2",
+    "promoted_at": "2026-12-20T18:52:49.841474+00:00",
+    "replaced_version": "1",
+    "threshold": 0.9,
+    "metrics": {
+      "val_f1": 0.5360642538245434,
+      "val_pr_auc": 0.5404762226736869,
+      "val_precision": 0.5243034687894285,
+      "val_recall": 0.5483647639168147,
+      "val_false_alerts_per_machine_hour": 4.347030793524365,
+      "test_f1": 0.7932840268988637,
+      "test_pr_auc": 0.8768872035715393,
+      "test_precision": 0.7761157484786952,
+      "test_recall": 0.8112290383487626,
+      "test_false_alerts_per_machine_hour": 6.6084621273959865
+    },
+    "alias": "r2"
+  },
+  "decision": "already_champion",
+  "champion_after": 2,
+  "last_promotion": {
+    "promoted_at": "2026-12-20T18:52:49.841474+00:00",
+    "from": {
+      "version": 1,
+      "run_id": "9b02716dc560493fb42715e5a2a3089a",
+      "round": "baseline",
+      "promoted_at": null,
+      "replaced_version": null,
+      "threshold": 0.9,
+      "metrics": {
+        "val_f1": 0.5283044068744445,
+        "val_pr_auc": 0.530142235415973,
+        "val_precision": 0.517458671749584,
+        "val_recall": 0.5396145200753263,
+        "val_false_alerts_per_machine_hour": 4.396614578256547,
+        "test_f1": 0.7815560839515833,
+        "test_pr_auc": 0.8664605416104978,
+        "test_precision": 0.7726580467028349,
+        "test_recall": 0.7906614509004993,
+        "test_false_alerts_per_machine_hour": 6.569656885317926
+      }
+    },
+    "to": {
+      "version": 2,
+      "run_id": "e8eb1881f4754a90a03a0681b7d7aad7",
+      "round": "r2",
+      "promoted_at": "2026-12-20T18:52:49.841474+00:00",
+      "replaced_version": "1",
+      "threshold": 0.9,
+      "metrics": {
+        "val_f1": 0.5360642538245434,
+        "val_pr_auc": 0.5404762226736869,
+        "val_precision": 0.5243034687894285,
+        "val_recall": 0.5483647639168147,
+        "val_false_alerts_per_machine_hour": 4.347030793524365,
+        "test_f1": 0.7932840268988637,
+        "test_pr_auc": 0.8768872035715393,
+        "test_precision": 0.7761157484786952,
+        "test_recall": 0.8112290383487626,
+        "test_false_alerts_per_machine_hour": 6.6084621273959865
+      }
+    }
+  }
+}

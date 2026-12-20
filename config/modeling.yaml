@@ -2,6 +2,9 @@ project:
   name: CloudOpt
   experiment_name: cloudopt-cpu-overload
   gold_path: data/gold/overload_features
+  # Phase 5 reads the Gold Delta table in MinIO (built by src/pipelines/04_build_gold.py).
+  gold_table: s3a://cloudopt-gold/overload_features
+  eligibility_column: is_model_eligible
   model_output_dir: models
 
 prediction:
@@ -101,7 +104,9 @@ class_weighting:
 
 evaluation:
   threshold_metric: f1
-  probability_thresholds: [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+  # Class weights push the probabilities up, so the grid goes up to 0.99. Phase 5 computes
+  # the whole sweep from one score histogram (multiples of 0.001): extra thresholds are free.
+  probability_thresholds: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 0.97, 0.99]
   primary_metrics:
     - pr_auc
     - recall
@@ -109,6 +114,7 @@ evaluation:
     - f1
     - false_alerts_per_machine_hour
 
+# Rule baselines: the score to beat. Each one alerts when its rule holds.
 baselines:
   cpu_current_threshold: 70
   cpu_recent_max_threshold: 75
@@ -118,3 +124,60 @@ baselines:
 mlflow:
   tracking_uri: http://127.0.0.1:5001
   artifact_bucket: cloudopt-mlflow
+  registered_model_name: cloudopt-cpu-overload
+  champion_alias: champion
+
+# Phase 5: training and comparison (src/pipelines/05*_*.py, docs/ml.md).
+training:
+  # Spark runs in local[2] with 2 GB: models are fitted on a random sample of the
+  # eligible train rows (days 0-5). 0.005 is about 780 000 rows and 24 000 overloads.
+  train_sample_fraction: 0.005
+  sample_table: s3a://cloudopt-gold/ml_train_sample
+  seed: 42
+  # Validation (day 6) and test (day 7) are scored in full by default.
+  eval_fraction: 1.0
+  # Gold has one measure every 10 s: machine-hours = eligible rows * 10 / 3600.
+  seconds_per_row: 10
+  # The model kept for the test is the best on validation by this metric (at its own threshold).
+  selection_metric: f1
+  models:
+    logistic_regression:
+      run_name: regression-logistique
+      scale_features: true
+      params: {maxIter: 100, regParam: 0.001, elasticNetParam: 0.0}
+    random_forest:
+      run_name: foret-aleatoire
+      scale_features: false
+      params: {numTrees: 60, maxDepth: 10, minInstancesPerNode: 20, featureSubsetStrategy: sqrt, subsamplingRate: 0.8, maxBins: 32}
+    gbt:
+      run_name: arbres-boostes-gbt
+      scale_features: false
+      params: {maxIter: 60, maxDepth: 6, stepSize: 0.1, subsamplingRate: 0.8, maxBins: 32}
+  # Further rounds (05a/05/05b --round <name>): own sample, reports, models and MLflow
+  # names; the baseline above stays untouched. Each entry of models is one candidate.
+  rounds:
+    r2:
+      # 2 % of the eligible train rows: about 3.1 M rows and 95 000 overloads.
+      # Sized for Spark local[4] with 6 GB (Docker Desktop at 12 GB).
+      train_sample_fraction: 0.02
+      models:
+        logistic_regression:
+          algorithm: logistic_regression
+          run_name: regression-logistique
+          scale_features: true
+          params: {maxIter: 150, regParam: 0.0001, elasticNetParam: 0.0}
+        random_forest_deep:
+          algorithm: random_forest
+          run_name: foret-aleatoire-profonde
+          scale_features: false
+          params: {numTrees: 100, maxDepth: 14, minInstancesPerNode: 50, featureSubsetStrategy: sqrt, subsamplingRate: 0.7, maxBins: 64, maxMemoryInMB: 512}
+        gbt_deep:
+          algorithm: gbt
+          run_name: gbt-profond
+          scale_features: false
+          params: {maxIter: 100, maxDepth: 8, stepSize: 0.1, subsamplingRate: 0.8, maxBins: 64, maxMemoryInMB: 512}
+        gbt_slow:
+          algorithm: gbt
+          run_name: gbt-lent
+          scale_features: false
+          params: {maxIter: 200, maxDepth: 6, stepSize: 0.05, subsamplingRate: 0.8, maxBins: 64, maxMemoryInMB: 512}

@@ -32,8 +32,11 @@ def prepare_ml_frame(df: DataFrame, config: dict[str, Any]) -> DataFrame:
     require_columns(df, required)
 
     prepared = df
-    for column in config["numeric_features"] + config["boolean_features"]:
+    for column in config["numeric_features"]:
         prepared = prepared.withColumn(column, F.col(column).cast("double"))
+    # A missing flag means the condition was not observed: 0, never NaN in the vector.
+    for column in config["boolean_features"]:
+        prepared = prepared.withColumn(column, F.coalesce(F.col(column).cast("double"), F.lit(0.0)))
     for column in config["categorical_features"]:
         prepared = prepared.withColumn(column, F.coalesce(F.col(column).cast("string"), F.lit("unknown")))
     prepared = prepared.withColumn(config["prediction"]["label_column"], F.col(target).cast("double"))
@@ -44,6 +47,23 @@ def prepare_ml_frame(df: DataFrame, config: dict[str, Any]) -> DataFrame:
         + model_feature_columns(config)
     )
     return prepared.select(*dict.fromkeys(selected))
+
+
+def cast_model_inputs(df: DataFrame, config: dict[str, Any]) -> DataFrame:
+    """The casts of ``prepare_ml_frame`` without the target: used to score live rows.
+
+    Every other column is kept, so the caller can carry identifiers and context along.
+    """
+    assert_no_target_leakage(config)
+    require_columns(df, model_feature_columns(config))
+    prepared = df
+    for column in config["numeric_features"]:
+        prepared = prepared.withColumn(column, F.col(column).cast("double"))
+    for column in config["boolean_features"]:
+        prepared = prepared.withColumn(column, F.coalesce(F.col(column).cast("double"), F.lit(0.0)))
+    for column in config["categorical_features"]:
+        prepared = prepared.withColumn(column, F.coalesce(F.col(column).cast("string"), F.lit("unknown")))
+    return prepared
 
 
 def add_balanced_class_weights(df: DataFrame, config: dict[str, Any]) -> DataFrame:

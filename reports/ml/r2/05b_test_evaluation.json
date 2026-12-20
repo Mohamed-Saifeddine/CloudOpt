@@ -1,0 +1,95 @@
+{
+  "comparison_id": "20261220-160316-c95dba",
+  "round": "r2",
+  "generated_at_utc": "2026-12-20T18:52:31.421874+00:00",
+  "selection_metric": "f1",
+  "model": {
+    "name": "gbt_slow",
+    "run_id": "e8eb1881f4754a90a03a0681b7d7aad7",
+    "threshold": 0.9,
+    "validation": {
+      "threshold": 0.9,
+      "tp": 430094.0,
+      "fp": 390221.0,
+      "fn": 354227.0,
+      "tn": 31141668.0,
+      "precision": 0.5243034687894285,
+      "recall": 0.5483647639168147,
+      "f1": 0.5360642538245434,
+      "alert_rate": 0.025384010068012306,
+      "false_positive_rate": 0.012375439987119072,
+      "false_alerts_per_machine_hour": 4.347030793524365,
+      "pr_auc": 0.5404762226736869,
+      "roc_auc": 0.9214450983962669,
+      "positive_rate": 0.024270203715101493,
+      "rows": 32316210.0,
+      "positives": 784321.0
+    },
+    "test": {
+      "threshold": 0.9,
+      "tp": 1914520.0,
+      "fp": 552277.0,
+      "fn": 445504.0,
+      "tn": 27173325.0,
+      "precision": 0.7761157484786952,
+      "recall": 0.8112290383487626,
+      "f1": 0.7932840268988637,
+      "alert_rate": 0.08199254354886948,
+      "false_positive_rate": 0.01991938714261281,
+      "false_alerts_per_machine_hour": 6.6084621273959865,
+      "pr_auc": 0.8768872035715393,
+      "roc_auc": 0.9696601750417383,
+      "positive_rate": 0.07844357302055141,
+      "rows": 30085626.0,
+      "positives": 2360024.0
+    }
+  },
+  "reference_rule": {
+    "name": "baseline_cpu_current",
+    "rule": "cpu_util_percent >= 70",
+    "run_id": "407af14556ba41549aecc6f9c26fadce",
+    "validation": {
+      "threshold": 0.5,
+      "tp": 322323.0,
+      "fp": 445928.0,
+      "fn": 461998.0,
+      "tn": 31085961.0,
+      "precision": 0.41955428629445324,
+      "recall": 0.41095801336442606,
+      "f1": 0.4152116616813907,
+      "alert_rate": 0.023772930055845038,
+      "false_positive_rate": 0.014142127672718878,
+      "false_alerts_per_machine_hour": 4.967602327129326,
+      "pr_auc": 0.18671536500649163,
+      "roc_auc": 0.6984079428458535,
+      "positive_rate": 0.024270203715101493,
+      "rows": 32316210.0,
+      "positives": 784321.0
+    },
+    "test": {
+      "threshold": 0.5,
+      "tp": 1519323.0,
+      "fp": 411060.0,
+      "fn": 840701.0,
+      "tn": 27314542.0,
+      "precision": 0.7870578014829182,
+      "recall": 0.6437743853452338,
+      "f1": 0.7082418987289552,
+      "alert_rate": 0.06416296606226508,
+      "false_positive_rate": 0.014826008106154016,
+      "false_alerts_per_machine_hour": 4.918681100403229,
+      "pr_auc": 0.5346312623957986,
+      "roc_auc": 0.8144741886195399,
+      "positive_rate": 0.07844357302055141,
+      "rows": 30085626.0,
+      "positives": 2360024.0
+    }
+  },
+  "registered_model": {
+    "name": "cloudopt-cpu-overload",
+    "version": "2",
+    "aliases": [
+      "r2"
+    ]
+  }
+}
