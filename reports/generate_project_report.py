@@ -408,6 +408,10 @@ HISTORY = [
     ("7. Airflow", "20 déc.", CLAUDE, "DAG cloudopt_pipeline (9 tâches DockerOperator), porte qualité, promotion."),
     ("8. CI", "20 déc.", CLAUDE, "GitHub Actions : 3 jobs (contrôles statiques, tests Spark, DAG Airflow)."),
     ("9. Documentation", "20 déc.", CLAUDE, "Ce rapport, généré depuis les rapports JSON du dépôt."),
+    ("10. Améliorations", "20 déc.", f"{CLAUDE} + {TEAM}",
+     "Seuil d'exploitation (≤ 2 fausses alertes / machine-heure), run Airflow complet Silver -> Gold -> PostgreSQL, "
+     "performance glissante en direct dans Grafana, actions GitHub sur Node 24. L'équipe : choix des améliorations, "
+     "décision de ne pas réentraîner dans ce run, commits et pushes."),
 ]
 
 ISSUES = [
@@ -470,7 +474,7 @@ def build_story(data: dict) -> list:
     story += [Spacer(1, 6.2 * cm), P("CloudOpt", "Cover"), Spacer(1, 0.4 * cm),
               P("Plateforme Big Data de surveillance prédictive et d'optimisation des ressources cloud", "CoverSub"),
               Spacer(1, 0.3 * cm),
-              P("Rapport complet du projet : architecture, phases 0 à 8, problèmes rencontrés, résultats",
+              P("Rapport complet du projet : architecture, phases 0 à 10, problèmes rencontrés, résultats",
                 "CoverSub"),
               Spacer(1, 9.6 * cm),
               P(f"Alibaba Cluster Trace 2018 · PySpark 4.2 · Delta Lake · MinIO · PostgreSQL · MLflow · Kafka · "
@@ -507,6 +511,12 @@ def build_story(data: dict) -> list:
                     f"PR-AUC {f3(test_r2['model']['test']['pr_auc'])}"])
     if champion:
         key.append(["Modèle @champion", f"version {champion['champion_after']} (GBT lent, tour r2)"])
+    op = data.get("operating")
+    if op:
+        key.append(["Seuil d'exploitation (budget 2 fausses alertes / machine-h)",
+                    f"{op['operating_threshold']:.3f} : fausses alertes validation "
+                    f"{n(op['validation']['f1_threshold']['false_alerts_per_machine_hour'], 2)} -> "
+                    f"{n(op['validation']['operating_threshold']['false_alerts_per_machine_hour'], 2)}"])
     if stream:
         key.append(["Streaming : parité avec le batch", "exacte" if stream["parity"]["passed"] else "écart"])
         key.append(["Streaming : latence Kafka -> PostgreSQL (régime établi)",
@@ -703,6 +713,25 @@ def build_story_ml_onwards(data: dict) -> list:
                        f"{ca['version']} du tour r2 (GBT lent, 200 itérations) devient @champion ; la version "
                        f"{cb['version']} reste accessible sous @previous_champion. Une relance (par exemple depuis "
                        f"Airflow) ne change rien : « {promo['decision']} ».", "Callout"))
+    op = data.get("operating")
+    if op:
+        story.append(P("Seuil d'exploitation : budget de fausses alertes", "H2"))
+        story.append(P(f"Le seuil du champion ({op['f1_threshold']:.2f}) maximise le F1 mais laisse environ 4 fausses "
+                       f"alertes par machine-heure. 05d_operating_threshold.py choisit, sur la validation seulement, le "
+                       f"seuil le plus bas qui tient un budget de {op['budget_false_alerts_per_machine_hour']:g} fausses "
+                       f"alertes par machine-heure, donc le meilleur rappel sous ce budget, puis lit le test une fois à "
+                       f"ce seuil figé. Il est rangé sur la version du modèle (tag operating_threshold) et le streaming "
+                       f"l'utilise avec --threshold-tag operating_threshold."))
+        rows = [["Jour", "Seuil", "Précision", "Rappel", "F1", "Fausses alertes / machine-h"]]
+        for split in ("validation", "test"):
+            for label, kind in (("f1_threshold", "F1 max"), ("operating_threshold", "budget")):
+                m = op[split][label]
+                rows.append([split, f"{m['threshold']:.3f} ({kind})", f3(m["precision"]), f3(m["recall"]),
+                             f3(m["f1"]), n(m["false_alerts_per_machine_hour"], 2)])
+        story.append(table(rows, [2.2 * cm, 3.2 * cm, 2.2 * cm, 2 * cm, 2 * cm, CONTENT_W - 11.6 * cm]))
+        story.append(P("Le F1 ne bouge presque pas et les fausses alertes sont divisées par deux. Le jour 7 a trois fois "
+                       "plus de surcharges que le jour 6 : le budget tenu en validation y donne 3,5 fausses alertes.",
+                       "Body"))
     story += picture(SHOTS / "mlflow_runs.png", CONTENT_W, "Figure 8 : MLflow, runs de la baseline et du tour r2.",
                      10 * cm)
     story += picture(SHOTS / "mlflow_model.png", CONTENT_W, "Figure 9 : MLflow, registre cloudopt-cpu-overload.",
@@ -761,6 +790,12 @@ def build_story_ml_onwards(data: dict) -> list:
                              "flux est suivi en temps réel.")
     story += picture(SHOTS / "grafana_live.png", CONTENT_W, "Figure 11 : Grafana, tableau de bord « CloudOpt Live ».",
                      12 * cm)
+    story.append(P("Performance glissante en direct : la vérité est connue 5 minutes après chaque prédiction. Grafana "
+                   "relit le flux lui-même (le CPU a-t-il atteint 80 % dans les 5 minutes suivantes ?) et affiche "
+                   "précision et rappel toutes les 10 s. Sur le rejeu : 68,9 % et 91,6 %, contre 68,6 % et 91,6 % pour "
+                   "le contrôle complet 06d (qui utilise la cible Gold exacte).", "Body"))
+    story += picture(SHOTS / "grafana_live_perf.png", CONTENT_W,
+                     "Figure 11 bis : Grafana Live, rangée « Performance en direct ».", 11 * cm)
     story += picture(SHOTS / "kafka_ui.png", CONTENT_W, "Figure 12 : Kafka UI, topics du flux et des alertes.", 8 * cm)
 
     # ---- phase 7
@@ -784,7 +819,18 @@ def build_story_ml_onwards(data: dict) -> list:
                        "Silver, rechargement PostgreSQL, promotion idempotente) sans refaire les étapes de plusieurs "
                        "heures, déjà exécutées à la main avec les mêmes scripts (Silver, Gold, entraînement r2).",
                        "Body"))
-    story += picture(SHOTS / "airflow_graph.png", CONTENT_W, "Figure 13 : Airflow, vue grille du run vérifié (vert : réussi, rose : désactivé).",
+    full = data.get("airflow_full")
+    if full:
+        story.append(P("Run complet", "H2"))
+        story.append(P(f"Run <font face='Courier'>{full['dag_run_id']}</font> : état <b>{full['state']}</b>, de "
+                       f"{full['started'][11:16]} à {full['ended'][11:16]} UTC. Silver est reconstruit en entier, validé "
+                       f"par la porte qualité, Gold est reconstruit en entier (contrôles réussis : chaque ligne Silver "
+                       f"comptée), puis rechargé dans PostgreSQL et recompté. {full['note']}", "Body"))
+        rows = [["Tâche", "État", "Durée"]]
+        for t in full["tasks"]:
+            rows.append([t["task_id"], t["state"], f"{n((t['duration'] or 0) / 60, 1)} min"])
+        story.append(table(rows, [6 * cm, 3 * cm, 3 * cm]))
+    story += picture(SHOTS / "airflow_graph.png", CONTENT_W, "Figure 13 : Airflow, vue grille des deux runs (vert : réussi, rose : désactivé ou sauté).",
                      10 * cm)
 
     # ---- phase 8
@@ -821,8 +867,8 @@ def build_story_ml_onwards(data: dict) -> list:
         "Le streaming rejoue une trace historique ; en production, les agents des machines publieraient "
         "directement dans Kafka. Les messages en retard de plus de 30 minutes ne recalculent pas les features "
         "déjà émises.",
-        "Le seuil de décision optimise le F1 ; un coût métier (prix d'une fausse alerte contre une surcharge "
-        "manquée) donnerait un seuil plus juste.",
+        "Le seuil d'exploitation tient un budget de fausses alertes fixé à 2 par machine-heure ; un coût métier "
+        "(prix d'une fausse alerte contre une surcharge manquée) permettrait de fixer ce budget plus finement.",
         "Debezium est installé mais non utilisé par le pipeline : les alertes sont publiées directement dans "
         "Kafka par le job de streaming.",
         "Le DAG est déclenché à la main (jeu fixe) ; avec des données continues, une planification quotidienne "
@@ -868,6 +914,8 @@ def collect() -> dict:
         "stream": load("streaming/06d_stream_evaluation.json"),
         "batches": (load("streaming/06c_batches.json") or {}).get("batches"),
         "airflow": load("airflow/dag_run.json"),
+        "airflow_full": load("airflow/dag_run_full.json"),
+        "operating": load("ml/05d_operating_threshold.json"),
         "ci": load("ci/local_ci.json"),
         "git": git_log(),
     }
