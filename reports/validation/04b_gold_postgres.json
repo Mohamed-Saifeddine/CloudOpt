@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T13:40:22.596996+00:00",
+  "generated_at_utc": "2026-12-20T19:30:18.695701+00:00",
   "jdbc_url": "jdbc:postgresql://postgres:5432/cloudopt",
   "schema": "gold",
   "tables": {

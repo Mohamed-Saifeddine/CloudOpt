@@ -45,10 +45,17 @@ x-airflow-common: &airflow-common
     AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:-cloudopt-airflow-jwt}
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
     <<: *minio-credentials
+    # The DAG cloudopt_pipeline runs each step in a container of the CloudOpt image
+    # (DockerOperator), through the Docker socket, with the repository mounted from the
+    # host: Docker needs its path on the host, the folder docker compose runs in.
+    CLOUDOPT_HOST_PROJECT_DIR: ${CLOUDOPT_HOST_PROJECT_DIR:-${PWD}}
+    CLOUDOPT_DOCKER_NETWORK: ${COMPOSE_PROJECT_NAME:-cloudopt}_default
+    CLOUDOPT_DB_PASSWORD: ${CLOUDOPT_DB_PASSWORD:-cloudopt}
   volumes:
     - ./airflow/dags:/opt/airflow/dags
     - ./airflow/plugins:/opt/airflow/plugins
     - airflow-logs:/opt/airflow/logs
+    - /var/run/docker.sock:/var/run/docker.sock
   depends_on: &airflow-depends-on
     postgres:
       condition: service_healthy
@@ -128,7 +135,8 @@ services:
       - --artifacts-destination=s3://cloudopt-mlflow/
       - --serve-artifacts
       - --workers=1
-      - --allowed-hosts=localhost,localhost:5000,127.0.0.1,127.0.0.1:5000,mlflow,mlflow:5000
+      # The browser reaches MLflow through the host port (5001 by default): allow it too.
+      - --allowed-hosts=localhost,localhost:5000,localhost:${MLFLOW_HOST_PORT:-5001},127.0.0.1,127.0.0.1:5000,127.0.0.1:${MLFLOW_HOST_PORT:-5001},mlflow,mlflow:5000
     environment:
       <<: *minio-credentials
       MLFLOW_S3_ENDPOINT_URL: http://minio:9000
@@ -162,10 +170,12 @@ services:
     environment:
       <<: *spark-env
       MLFLOW_TRACKING_URI: http://mlflow:5000
-      # Docker Desktop has 7.75 GiB for all the containers: a 2 GB driver on 2 cores
-      # leaves room for MinIO, PostgreSQL and MLflow. Spark spills to disk instead.
-      CLOUDOPT_SPARK_DRIVER_MEMORY: ${NOTEBOOK_SPARK_DRIVER_MEMORY:-2g}
+      # Docker Desktop needs about 12 GiB for a 4 GB driver on 2 cores next to MinIO,
+      # PostgreSQL and MLflow. With less, set NOTEBOOK_SPARK_DRIVER_MEMORY=2g in .env.
+      CLOUDOPT_SPARK_DRIVER_MEMORY: ${NOTEBOOK_SPARK_DRIVER_MEMORY:-4g}
       CLOUDOPT_SPARK_MASTER: ${NOTEBOOK_SPARK_MASTER:-local[2]}
+      # Phase 6: Kafka inside the Compose network (profile stream).
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       # Gold -> PostgreSQL (04b_load_gold_postgres.py), read by Superset and Grafana.
       CLOUDOPT_DB_URL: jdbc:postgresql://postgres:5432/cloudopt
       CLOUDOPT_DB_USER: cloudopt

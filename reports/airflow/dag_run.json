@@ -1,0 +1,56 @@
+{
+  "dag_run_id": "manual__2026-12-20T19:28:19.134677+00:00",
+  "state": "success",
+  "conf": {
+    "run_silver": false,
+    "run_gold": false,
+    "run_ml": false
+  },
+  "tasks": [
+    {
+      "task_id": "bronze_ingest",
+      "state": "skipped",
+      "duration": 2.040684
+    },
+    {
+      "task_id": "build_silver",
+      "state": "skipped",
+      "duration": 0.28696
+    },
+    {
+      "task_id": "check_silver_quality",
+      "state": "success",
+      "duration": 109.86268
+    },
+    {
+      "task_id": "build_gold",
+      "state": "skipped",
+      "duration": 0.405874
+    },
+    {
+      "task_id": "load_gold_postgres",
+      "state": "success",
+      "duration": 17.086095
+    },
+    {
+      "task_id": "prepare_training_sample",
+      "state": "skipped",
+      "duration": 0.360824
+    },
+    {
+      "task_id": "train_compare_models",
+      "state": "skipped",
+      "duration": 0.316946
+    },
+    {
+      "task_id": "evaluate_test",
+      "state": "skipped",
+      "duration": 0.318245
+    },
+    {
+      "task_id": "promote_champion",
+      "state": "success",
+      "duration": 1.967229
+    }
+  ]
+}
