@@ -84,6 +84,10 @@ excluded_features:
   - future_coverage_rate
   - future_cpu_max_5m
   - will_cpu_overload_next_5m
+  - has_sufficient_history
+  - has_sufficient_future
+  - is_model_eligible
+  - meta_is_missing
 
 forbidden_feature_patterns:
   - "^future_"

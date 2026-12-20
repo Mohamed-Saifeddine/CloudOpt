@@ -39,17 +39,10 @@ USAGE_LINES = [
 
 
 @pytest.fixture(scope="module")
-def bronze_spark():
-    spark = (
-        SparkSession.builder.master("local[1]")
-        .appName("cloudopt-test-bronze")
-        .config("spark.ui.enabled", "false")
-        .config("spark.sql.session.timeZone", "UTC")
-        .config("spark.sql.shuffle.partitions", "1")
-        .getOrCreate()
-    )
-    yield spark
-    spark.stop()
+def bronze_spark(spark):
+    """The shared test session (conftest). Stopping a session of its own here would
+    stop the shared one too, since getOrCreate returns it, and break the next tests."""
+    return spark
 
 
 @pytest.fixture()

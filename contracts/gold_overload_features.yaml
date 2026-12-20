@@ -1,10 +1,14 @@
 name: gold_overload_features
-version: 1
-description: Fenêtres prédictives pour la surcharge CPU à cinq minutes.
+version: 2
+description: >-
+  Fenêtres prédictives pour la surcharge CPU à cinq minutes. Une ligne par ligne Silver :
+  rien n'est filtré ni imputé ; les lignes inutilisables pour l'entraînement sont signalées
+  par is_model_eligible = false.
 storage:
-  format: parquet
-  path: data/gold/overload_features
+  format: delta
+  path: s3a://cloudopt-gold/overload_features
   partition_columns: [dataset_split, trace_day]
+  built_by: src/pipelines/04_build_gold.py
 primary_key: [machine_id, event_time_s]
 target:
   name: will_cpu_overload_next_5m
@@ -19,6 +23,18 @@ split:
 quality:
   minimum_history_coverage: 0.90
   minimum_future_coverage: 0.90
+  row_count_equals: silver.machine_usage
+flags:
+  has_sufficient_history: history_coverage_rate >= minimum_history_coverage
+  has_sufficient_future: future_coverage_rate >= minimum_future_coverage
+  meta_is_missing: aucune ligne machine_meta pour la machine
+  is_model_eligible: >-
+    has_sufficient_history et has_sufficient_future, cible non NULL, machine_meta présente,
+    dataset_split dans train, validation ou test
+nulls:
+  - la cible est NULL quand aucune mesure ne suit dans les cinq minutes du même segment
+  - disk_io_percent reste NULL quand la valeur Bronze était hors de 0-100 (disk_io_was_invalid)
+  - l'imputation se fait dans le pipeline MLlib, ajustée sur le train seulement
 forbidden_model_features:
   - future_observation_count_5m
   - future_coverage_rate
@@ -26,6 +42,10 @@ forbidden_model_features:
   - will_cpu_overload_next_5m
   - dataset_split
   - trace_day
+  - has_sufficient_history
+  - has_sufficient_future
+  - is_model_eligible
+  - meta_is_missing
   - machine_id
   - event_time_s
 rules:

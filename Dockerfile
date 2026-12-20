@@ -21,9 +21,10 @@ COPY --chmod=644 requirements.txt requirements-dev.txt /tmp/
 RUN python -m pip install --upgrade pip \
     && python -m pip install -r /tmp/requirements.txt -r /tmp/requirements-dev.txt
 
-# Bake the Delta and S3A jars into PySpark so that the driver, the workers and
-# Airflow-submitted jobs run offline with identical versions.
-ARG SPARK_PACKAGES=io.delta:delta-spark_4.2_2.13:4.5.0,org.apache.hadoop:hadoop-aws:3.5.0
+# Bake the Delta, S3A and PostgreSQL JDBC jars into PySpark so that the driver, the
+# workers and Airflow-submitted jobs run offline with identical versions. The JDBC
+# driver loads the Gold tables into PostgreSQL (04b_load_gold_postgres.py).
+ARG SPARK_PACKAGES=io.delta:delta-spark_4.2_2.13:4.5.0,org.apache.hadoop:hadoop-aws:3.5.0,org.postgresql:postgresql:42.7.15
 COPY --chmod=644 docker/spark/install_jars.py /tmp/install_jars.py
 RUN python /tmp/install_jars.py "${SPARK_PACKAGES}" && rm /tmp/install_jars.py
 

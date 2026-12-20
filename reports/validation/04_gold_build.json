@@ -1,0 +1,135 @@
+{
+  "run_id": "f97d2b390ac34c279425db69f868cb37",
+  "generated_at_utc": "2026-12-20T13:31:38.467248+00:00",
+  "silver_root": "s3a://cloudopt-silver",
+  "gold_root": "s3a://cloudopt-gold",
+  "silver_versions": {
+    "machine_usage": 7,
+    "machine_meta": 2
+  },
+  "silver_rows": 246934814,
+  "silver_rows_by_day": {
+    "0": 20991364,
+    "1": 19450444,
+    "2": 34384714,
+    "3": 34492417,
+    "4": 34572550,
+    "5": 34586542,
+    "6": 34354663,
+    "7": 34102120
+  },
+  "steps": [
+    "fact",
+    "cube",
+    "features"
+  ],
+  "days": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "resumed": true,
+  "tables": {
+    "fact_usage_hourly": {
+      "target": "s3a://cloudopt-gold/fact_usage_hourly",
+      "delta_version": 26,
+      "rows": 733196,
+      "rows_by_day": {
+        "0": 83529,
+        "1": 71778,
+        "2": 96380,
+        "3": 96411,
+        "4": 96391,
+        "5": 96353,
+        "6": 96004,
+        "7": 96350
+      },
+      "measures": 246934814
+    },
+    "usage_cube": {
+      "target": "s3a://cloudopt-gold/usage_cube",
+      "delta_version": 38,
+      "rows_by_grain": {
+        "all": 1,
+        "failure_domain_1": 292,
+        "failure_domain_1_hour": 7008,
+        "hour_of_day": 24,
+        "machine": 4023,
+        "machine_hour": 96538,
+        "trace_day": 8
+      },
+      "cube_machine_batches": 16
+    },
+    "overload_features": {
+      "target": "s3a://cloudopt-gold/overload_features",
+      "delta_version": 68,
+      "rows": 246934814,
+      "rows_by_day": {
+        "0": 20991364,
+        "1": 19450444,
+        "2": 34384714,
+        "3": 34492417,
+        "4": 34572550,
+        "5": 34586542,
+        "6": 34354663,
+        "7": 34102120
+      },
+      "column_count": 55,
+      "splits": [
+        {
+          "dataset_split": "test",
+          "rows": 34102120,
+          "eligible_rows": 30085626,
+          "eligible_positive_rows": 2360024,
+          "null_target_rows": 67092,
+          "low_history_rows": 3529829,
+          "low_future_rows": 1328295,
+          "null_disk_rows": 38197,
+          "meta_missing_rows": 0,
+          "min_trace_day": 7,
+          "max_trace_day": 7,
+          "eligible_positive_rate_pct": 7.8444
+        },
+        {
+          "dataset_split": "train",
+          "rows": 178478031,
+          "eligible_rows": 155784759,
+          "eligible_positive_rows": 4762746,
+          "null_target_rows": 188570,
+          "low_history_rows": 20349113,
+          "low_future_rows": 4715296,
+          "null_disk_rows": 221742,
+          "meta_missing_rows": 0,
+          "min_trace_day": 0,
+          "max_trace_day": 5,
+          "eligible_positive_rate_pct": 3.0573
+        },
+        {
+          "dataset_split": "validation",
+          "rows": 34354663,
+          "eligible_rows": 32316210,
+          "eligible_positive_rows": 784321,
+          "null_target_rows": 14363,
+          "low_history_rows": 1798988,
+          "low_future_rows": 383166,
+          "null_disk_rows": 37629,
+          "meta_missing_rows": 0,
+          "min_trace_day": 6,
+          "max_trace_day": 6,
+          "eligible_positive_rate_pct": 2.427
+        }
+      ],
+      "feature_machine_batches": 8
+    }
+  },
+  "checks": {
+    "passed": true,
+    "errors": []
+  },
+  "duration_seconds": 3321
+}

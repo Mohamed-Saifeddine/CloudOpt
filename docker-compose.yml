@@ -166,6 +166,10 @@ services:
       # leaves room for MinIO, PostgreSQL and MLflow. Spark spills to disk instead.
       CLOUDOPT_SPARK_DRIVER_MEMORY: ${NOTEBOOK_SPARK_DRIVER_MEMORY:-2g}
       CLOUDOPT_SPARK_MASTER: ${NOTEBOOK_SPARK_MASTER:-local[2]}
+      # Gold -> PostgreSQL (04b_load_gold_postgres.py), read by Superset and Grafana.
+      CLOUDOPT_DB_URL: jdbc:postgresql://postgres:5432/cloudopt
+      CLOUDOPT_DB_USER: cloudopt
+      CLOUDOPT_DB_PASSWORD: ${CLOUDOPT_DB_PASSWORD:-cloudopt}
     ports:
       - "${JUPYTER_PORT:-8888}:8888"
       - "${NOTEBOOK_SPARK_UI_PORT:-4040}:4040"

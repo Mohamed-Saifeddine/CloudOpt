@@ -1,0 +1,25 @@
+{
+  "generated_at_utc": "2026-12-20T13:40:22.596996+00:00",
+  "jdbc_url": "jdbc:postgresql://postgres:5432/cloudopt",
+  "schema": "gold",
+  "tables": {
+    "fact_usage_hourly": {
+      "source": "s3a://cloudopt-gold/fact_usage_hourly",
+      "source_delta_version": 26,
+      "delta_rows": 733196,
+      "postgres_table": "gold.fact_usage_hourly",
+      "postgres_rows": 733196
+    },
+    "usage_cube": {
+      "source": "s3a://cloudopt-gold/usage_cube",
+      "source_delta_version": 38,
+      "delta_rows": 107894,
+      "postgres_table": "gold.usage_cube",
+      "postgres_rows": 107894
+    }
+  },
+  "checks": {
+    "passed": true,
+    "errors": []
+  }
+}

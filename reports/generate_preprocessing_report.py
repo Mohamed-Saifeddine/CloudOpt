@@ -416,7 +416,7 @@ def build_story(silver: dict, feature: dict):
     commands = [
         ["Étape", "Commande"],
         ["Silver", "python src/pipelines/03_build_silver.py"],
-        ["Gold", "python src/pipelines/04_build_features.py"],
+        ["Gold", "python src/pipelines/04_build_gold.py"],
         ["Rapport", "python reports/generate_preprocessing_report.py"],
         ["MinIO", "API 9100 / console 9101, puis python scripts/init_minio.py"],
         ["Synchronisation", "python scripts/sync_data_lake_to_minio.py"],
