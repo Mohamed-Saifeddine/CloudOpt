@@ -1,11 +1,11 @@
 {
-  "run_id": "f97d2b390ac34c279425db69f868cb37",
-  "generated_at_utc": "2026-12-20T13:31:38.467248+00:00",
+  "run_id": "695822938f58435fbc68f6e083f4cff1",
+  "generated_at_utc": "2026-12-20T22:24:14.160478+00:00",
   "silver_root": "s3a://cloudopt-silver",
   "gold_root": "s3a://cloudopt-gold",
   "silver_versions": {
-    "machine_usage": 7,
-    "machine_meta": 2
+    "machine_usage": 15,
+    "machine_meta": 3
   },
   "silver_rows": 246934814,
   "silver_rows_by_day": {
@@ -33,11 +33,11 @@
     6,
     7
   ],
-  "resumed": true,
+  "resumed": false,
   "tables": {
     "fact_usage_hourly": {
       "target": "s3a://cloudopt-gold/fact_usage_hourly",
-      "delta_version": 26,
+      "delta_version": 34,
       "rows": 733196,
       "rows_by_day": {
         "0": 83529,
@@ -53,7 +53,7 @@
     },
     "usage_cube": {
       "target": "s3a://cloudopt-gold/usage_cube",
-      "delta_version": 38,
+      "delta_version": 75,
       "rows_by_grain": {
         "all": 1,
         "failure_domain_1": 292,
@@ -67,7 +67,7 @@
     },
     "overload_features": {
       "target": "s3a://cloudopt-gold/overload_features",
-      "delta_version": 68,
+      "delta_version": 132,
       "rows": 246934814,
       "rows_by_day": {
         "0": 20991364,
@@ -131,5 +131,5 @@
     "passed": true,
     "errors": []
   },
-  "duration_seconds": 3321
+  "duration_seconds": 3327
 }

@@ -1,0 +1,57 @@
+{
+  "dag_run_id": "manual__2026-12-20T21:21:29.922544+00:00",
+  "state": "success",
+  "started": "2026-12-20T21:21:30Z",
+  "ended": "2026-12-20T22:24:49Z",
+  "conf": {
+    "run_bronze": false
+  },
+  "note": "Entraînement (05a, 05, 05b) marqué sauté pendant le run, à la demande de l équipe : le champion v2 reste en place.",
+  "tasks": [
+    {
+      "task_id": "bronze_ingest",
+      "state": "skipped",
+      "duration": 2.018937
+    },
+    {
+      "task_id": "build_silver",
+      "state": "success",
+      "duration": 312.50861
+    },
+    {
+      "task_id": "check_silver_quality",
+      "state": "success",
+      "duration": 129.308931
+    },
+    {
+      "task_id": "build_gold",
+      "state": "success",
+      "duration": 3328.981295
+    },
+    {
+      "task_id": "load_gold_postgres",
+      "state": "success",
+      "duration": 18.089357
+    },
+    {
+      "task_id": "prepare_training_sample",
+      "state": "skipped",
+      "duration": 0.0
+    },
+    {
+      "task_id": "train_compare_models",
+      "state": "skipped",
+      "duration": 0.0
+    },
+    {
+      "task_id": "evaluate_test",
+      "state": "skipped",
+      "duration": 0.0
+    },
+    {
+      "task_id": "promote_champion",
+      "state": "success",
+      "duration": 2.266124
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "expectations": [
     {
-      "id": "56bd4493-e255-49d3-9793-5b4f5454c010",
+      "id": "ca889a81-faf5-40ba-9d37-26d1922be391",
       "kwargs": {
         "column_set": [
           "machine_id",
@@ -20,7 +20,7 @@
       "type": "expect_table_columns_to_match_set"
     },
     {
-      "id": "bccab182-472c-4069-8f42-47608b378e10",
+      "id": "7de26070-8327-49e0-b7bf-1764a9f25178",
       "kwargs": {
         "min_value": 1
       },
@@ -29,7 +29,7 @@
       "type": "expect_table_row_count_to_be_between"
     },
     {
-      "id": "d9a1a591-e6e8-4e8f-a284-7488dbed5d7f",
+      "id": "36159d73-f770-475c-b285-f044a309453f",
       "kwargs": {
         "column": "machine_id"
       },
@@ -38,7 +38,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "ee9ed892-4151-4357-9887-b9a9652458ec",
+      "id": "fc613e77-0214-4b48-a2ee-2d4d73fdd042",
       "kwargs": {
         "column": "machine_id"
       },
@@ -47,7 +47,7 @@
       "type": "expect_column_values_to_be_unique"
     },
     {
-      "id": "48c57631-3882-4e1c-a7a6-26dd60ee73e5",
+      "id": "3eca550d-9da0-461e-bcd9-3b4b27586e4d",
       "kwargs": {
         "column": "meta_first_seen_s",
         "max_value": 691200.0,
@@ -58,7 +58,7 @@
       "type": "expect_column_values_to_be_between"
     },
     {
-      "id": "f7c894eb-b0a9-4cde-9f2d-088cbbf4f5ad",
+      "id": "f2ac3a7a-4e83-48fb-bec1-402875d1f1a0",
       "kwargs": {
         "column": "meta_last_seen_s",
         "min_value": 0.0
@@ -68,7 +68,7 @@
       "type": "expect_column_values_to_be_between"
     },
     {
-      "id": "5feda832-4f5b-4b40-9fcc-6141fb22aa54",
+      "id": "ae227d9c-efd9-4bfd-bb4d-6b0e38ae5c30",
       "kwargs": {
         "column": "meta_last_seen_s",
         "max_value": 691200.0,
@@ -79,7 +79,7 @@
       "type": "expect_column_values_to_be_between"
     },
     {
-      "id": "f108c99c-8881-4b3f-8cb2-b2b6b5f0f2ef",
+      "id": "9f2b488c-f2bf-4d5b-9d9a-4e00751b9760",
       "kwargs": {
         "column_A": "meta_last_seen_s",
         "column_B": "meta_first_seen_s",
@@ -90,7 +90,7 @@
       "type": "expect_column_pair_values_a_to_be_greater_than_b"
     },
     {
-      "id": "8691cff1-8410-490c-b21c-39c16f5ea657",
+      "id": "7d51c5a4-bfce-4ae1-9b0f-a16eff0f5e62",
       "kwargs": {
         "column": "meta_first_seen_s"
       },
@@ -99,7 +99,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "a29ec16a-8ecc-4587-bcb2-24e4f18a0f92",
+      "id": "8e255523-4885-4d74-88f3-f38877abeebc",
       "kwargs": {
         "column": "meta_last_seen_s"
       },
@@ -108,7 +108,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "fd21d6fd-d06e-4f83-9938-ada8ff1d479d",
+      "id": "3cf83e07-bc38-4f80-b73e-9090788a8f86",
       "kwargs": {
         "column": "meta_event_count"
       },
@@ -117,7 +117,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "d351a2fc-c7af-4419-811c-c457dada8cc6",
+      "id": "de11b755-fa71-4725-b019-3b27dc9704bc",
       "kwargs": {
         "column": "meta_event_count",
         "min_value": 1.0
@@ -127,7 +127,7 @@
       "type": "expect_column_values_to_be_between"
     },
     {
-      "id": "6650a822-51b8-49fe-99e1-a62b3ca7f78a",
+      "id": "3ef64dbb-660b-40b7-a05a-b1f1337b72fb",
       "kwargs": {
         "column": "failure_domain_1"
       },
@@ -136,7 +136,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "f1ac6179-1d1e-4be5-9be1-0f2968ca232c",
+      "id": "f94f124f-1320-4b74-b7e2-978cc32048fc",
       "kwargs": {
         "column": "failure_domain_2"
       },
@@ -145,7 +145,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "d2f5d6fa-446f-4c3e-aa8a-fdbc9e444be5",
+      "id": "20b57531-1f4d-4a99-b4ae-6cb542958f0c",
       "kwargs": {
         "column": "cpu_num"
       },
@@ -154,7 +154,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "107b2b35-6a53-46ca-bb0e-fa3881451dc9",
+      "id": "2dc1eb05-4218-4c8f-b300-d4f2e886d81d",
       "kwargs": {
         "column": "cpu_num",
         "min_value": 1.0
@@ -164,7 +164,7 @@
       "type": "expect_column_values_to_be_between"
     },
     {
-      "id": "3cd48422-b4c1-4769-b848-e9853147a126",
+      "id": "c408253a-299f-45ce-9ec0-b59cf65219aa",
       "kwargs": {
         "column": "mem_size"
       },
@@ -173,7 +173,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "fd5c10e3-2be2-4713-bd86-e3cbf1438a9c",
+      "id": "ad1d131e-83a1-431d-b036-1fbdeab11ab7",
       "kwargs": {
         "column": "mem_size",
         "min_value": 1.0
@@ -183,7 +183,7 @@
       "type": "expect_column_values_to_be_between"
     },
     {
-      "id": "5dc05e66-00ce-47e6-8d28-0f65c2e52116",
+      "id": "2c05d541-0279-46ec-9866-af3bf5f0ca3f",
       "kwargs": {
         "column": "status"
       },

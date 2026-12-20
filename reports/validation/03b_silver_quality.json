@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T19:28:29.366016+00:00",
+  "generated_at_utc": "2026-12-20T21:26:54.088443+00:00",
   "silver_root": "s3a://cloudopt-silver",
   "tables": {
     "silver_machine_meta": {
@@ -25,7 +25,7 @@
       ],
       "layer": "silver",
       "path": "s3a://cloudopt-silver/machine_meta",
-      "delta_version": 2
+      "delta_version": 3
     },
     "silver_machine_usage": {
       "evaluated": 25,
@@ -246,7 +246,7 @@
       ],
       "layer": "silver",
       "path": "s3a://cloudopt-silver/machine_usage",
-      "delta_version": 7
+      "delta_version": 15
     }
   },
   "passed": true,
