@@ -16,6 +16,8 @@ data/raw/extracted/
 data/silver/
 data/gold/
 data/minio/
+# Phase 6 replay slice and streaming checkpoints.
+data/stream/
 
 tmp/
 models/

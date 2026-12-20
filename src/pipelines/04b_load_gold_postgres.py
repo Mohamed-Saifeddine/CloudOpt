@@ -31,6 +31,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
+from cloudopt.postgres import Postgres  # noqa: E402
 from cloudopt.silver import latest_delta_version, read_delta  # noqa: E402
 from cloudopt.spark import build_spark_session  # noqa: E402
 
@@ -58,50 +59,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--tables", default=",".join(TABLES), help="comma-separated subset of %(default)s")
     parser.add_argument("--report", type=Path, default=PROJECT_ROOT / "reports/validation/04b_gold_postgres.json")
     return parser.parse_args()
-
-
-class Postgres:
-    """A plain JDBC connection through Spark's JVM, for the DDL Spark's writer cannot run."""
-
-    def __init__(self, spark, url: str, user: str, password: str) -> None:
-        jvm = spark.sparkContext._jvm
-        try:
-            jvm.java.lang.Class.forName("org.postgresql.Driver")
-        except Exception as error:  # py4j wraps ClassNotFoundException
-            raise SystemExit(
-                "PostgreSQL JDBC driver missing from the Spark image. Rebuild it: docker compose build notebook"
-            ) from error
-        properties = jvm.java.util.Properties()
-        properties.setProperty("user", user)
-        properties.setProperty("password", password)
-        self.connection = jvm.java.sql.DriverManager.getConnection(url, properties)
-
-    def execute(self, *statements: str) -> None:
-        """Run the statements in one transaction."""
-        self.connection.setAutoCommit(False)
-        statement = self.connection.createStatement()
-        try:
-            for sql in statements:
-                statement.execute(sql)
-            self.connection.commit()
-        except Exception:
-            self.connection.rollback()
-            raise
-        finally:
-            statement.close()
-            self.connection.setAutoCommit(True)
-
-    def count(self, table: str) -> int:
-        statement = self.connection.createStatement()
-        try:
-            result = statement.executeQuery(f"SELECT count(*) FROM {table}")
-            result.next()
-            return int(result.getLong(1))
-        finally:
-            statement.close()
-
-    def close(self) -> None:
-        self.connection.close()
 
 
 def main() -> int:

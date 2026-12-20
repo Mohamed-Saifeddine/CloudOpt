@@ -1,0 +1,46 @@
+{
+  "generated_at_utc": "2026-12-20T19:23:39.799165+00:00",
+  "model_versions": [
+    "2"
+  ],
+  "rows_scored": 430502,
+  "rows_in_warmup": 53343,
+  "parity": {
+    "rows": 373287,
+    "missing_in_gold": 0,
+    "max_probability_diff": 0.0,
+    "max_cpu_max_5m_diff": 0.0,
+    "max_cpu_mean_30m_diff": 0.0,
+    "max_history_coverage_rate_diff": 0.0,
+    "tolerance": 1e-09,
+    "passed": true
+  },
+  "quality": {
+    "rows": 377145,
+    "tp": 14628,
+    "fp": 6707,
+    "fn": 1343,
+    "precision": 0.6856339348488399,
+    "recall": 0.9159100870327469,
+    "f1": 0.784217016029593,
+    "false_alerts_per_machine_hour": 6.402099988068249,
+    "threshold": 0.9
+  },
+  "alerts": {
+    "alerts": 73,
+    "machines": 42,
+    "followed_by_overload": 25,
+    "alert_precision": 0.3424657534246575
+  },
+  "latency": {
+    "batches": 13,
+    "mean_processing_seconds": 4.0805546333077265,
+    "max_processing_seconds": 5.914601044998562,
+    "mean_latency_seconds": 91.56949273003104,
+    "p95_batch_max_latency_seconds": 332.5821220874785,
+    "input_rows": 430502,
+    "steady_batches": 7,
+    "steady_mean_latency_seconds": 7.233081508925245,
+    "steady_max_latency_seconds": 23.536535024642944
+  }
+}

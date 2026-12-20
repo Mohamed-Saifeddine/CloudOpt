@@ -12,3 +12,5 @@ PyYAML>=6,<7
 # Data-quality layer (src/cloudopt/quality.py). Installed without the [spark] extra,
 # which still caps pyspark below 4.2; the core package works with PySpark 4.2.
 great-expectations==1.25.0
+# Phase 6: the trace replay publishes to Kafka (06b_replay_to_kafka.py).
+confluent-kafka>=2.12,<3

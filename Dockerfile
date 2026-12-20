@@ -23,8 +23,9 @@ RUN python -m pip install --upgrade pip \
 
 # Bake the Delta, S3A and PostgreSQL JDBC jars into PySpark so that the driver, the
 # workers and Airflow-submitted jobs run offline with identical versions. The JDBC
-# driver loads the Gold tables into PostgreSQL (04b_load_gold_postgres.py).
-ARG SPARK_PACKAGES=io.delta:delta-spark_4.2_2.13:4.5.0,org.apache.hadoop:hadoop-aws:3.5.0,org.postgresql:postgresql:42.7.15
+# driver loads the Gold tables into PostgreSQL (04b_load_gold_postgres.py); the Kafka
+# source and sink serve Structured Streaming (phase 6, 06c_stream_predict.py).
+ARG SPARK_PACKAGES=io.delta:delta-spark_4.2_2.13:4.5.0,org.apache.hadoop:hadoop-aws:3.5.0,org.postgresql:postgresql:42.7.15,org.apache.spark:spark-sql-kafka-0-10_2.13:4.2.0
 COPY --chmod=644 docker/spark/install_jars.py /tmp/install_jars.py
 RUN python /tmp/install_jars.py "${SPARK_PACKAGES}" && rm /tmp/install_jars.py
 
