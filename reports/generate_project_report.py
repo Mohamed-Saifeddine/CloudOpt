@@ -13,6 +13,7 @@ Writes output/pdf/cloudopt_rapport_complet.pdf.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,13 +50,22 @@ SHOTS = REPORTS / "screenshots"
 CHARTS = ROOT / "output/pdf/charts"
 OUTPUT = ROOT / "output/pdf/cloudopt_rapport_complet.pdf"
 
-NAVY = colors.HexColor("#10243E")
-BLUE = colors.HexColor("#176B87")
-CYAN = colors.HexColor("#64CCC5")
-PALE = colors.HexColor("#EAF7F6")
-GOLD = colors.HexColor("#E9B949")
-RED = colors.HexColor("#C94C4C")
-GREEN = colors.HexColor("#2E8B57")
+# EMSI palette: the green of the school's logo, its dark grey, and its orange-red accent.
+NAVY = colors.HexColor("#0D5A2C")   # dark green: titles, table headers
+BLUE = colors.HexColor("#0B8F3E")   # EMSI green: subtitles, rules
+CYAN = colors.HexColor("#8CCBA3")
+PALE = colors.HexColor("#EDF6F0")
+GOLD = colors.HexColor("#E0522C")
+RED = colors.HexColor("#C2412B")
+GREEN = colors.HexColor("#0B8F3E")
+GREY = colors.HexColor("#4D4D4F")
+
+LOGO = Path(__file__).resolve().parent / "assets/emsi_logo.png"
+AUTHORS = ["Mohamed Saifeddine", "Mouad Bakkouch", "Ahmed Yassine Moustaghfire"]
+SUPERVISOR = "M. Mdarbi"
+ACADEMIC_YEAR = "2026-2027"
+# The module's name: set CLOUDOPT_REPORT_MODULE, or edit this default.
+MODULE = os.environ.get("CLOUDOPT_REPORT_MODULE", "Processus décisionnel BigData")
 TEXT = colors.HexColor("#243447")
 MUTED = colors.HexColor("#60758A")
 LIGHT = colors.HexColor("#F4F7FA")
@@ -121,20 +131,26 @@ def styles():
         alignment=TA_JUSTIFY, spaceAfter=6)
     add("Bullet2", parent=s["BodyText"], fontName=FONT, fontSize=9.2, leading=13, textColor=TEXT,
         leftIndent=12, bulletIndent=2, spaceAfter=2)
-    add("Cover", parent=s["Title"], fontName=BOLD, fontSize=30, leading=36, textColor=colors.white,
+    add("Cover", parent=s["Title"], fontName=BOLD, fontSize=40, leading=46, textColor=NAVY,
+        alignment=TA_CENTER, spaceAfter=0)
+    add("CoverKicker", parent=s["BodyText"], fontName=BOLD, fontSize=9.5, leading=12, textColor=BLUE,
         alignment=TA_CENTER)
-    add("CoverSub", parent=s["BodyText"], fontName=FONT, fontSize=12.5, leading=18,
-        textColor=colors.HexColor("#D6EEF2"), alignment=TA_CENTER)
+    add("CoverSub", parent=s["BodyText"], fontName=FONT, fontSize=13, leading=18, textColor=GREY,
+        alignment=TA_CENTER)
+    add("CoverSmall", parent=s["BodyText"], fontName=FONT, fontSize=8.6, leading=12, textColor=MUTED,
+        alignment=TA_CENTER)
+    add("CoverLabel", parent=s["BodyText"], fontName=BOLD, fontSize=8.2, leading=11, textColor=BLUE)
+    add("CoverValue", parent=s["BodyText"], fontName=FONT, fontSize=10.5, leading=14.5, textColor=GREY)
     add("H1", parent=s["Heading1"], fontName=BOLD, fontSize=17, leading=21, textColor=NAVY, spaceBefore=4,
-        spaceAfter=9)
+        spaceAfter=10, borderPadding=(0, 0, 4, 0))
     add("H2", parent=s["Heading2"], fontName=BOLD, fontSize=12.5, leading=16, textColor=BLUE, spaceBefore=8,
         spaceAfter=5)
     add("H3", parent=s["Heading3"], fontName=BOLD, fontSize=10.2, leading=13, textColor=NAVY, spaceBefore=5,
         spaceAfter=3)
     add("Caption", parent=s["BodyText"], fontName=ITALIC, fontSize=7.6, leading=10, textColor=MUTED,
         alignment=TA_CENTER, spaceAfter=8)
-    add("Callout", parent=s["BodyText"], fontName=BOLD, fontSize=9.6, leading=13.5, textColor=NAVY,
-        backColor=PALE, borderColor=CYAN, borderWidth=0.8, borderPadding=7, spaceBefore=5, spaceAfter=10)
+    add("Callout", parent=s["BodyText"], fontName=FONT, fontSize=9.4, leading=13.5, textColor=NAVY,
+        backColor=PALE, borderColor=PALE, borderWidth=0.8, borderPadding=8, spaceBefore=5, spaceAfter=10)
     add("Cell", parent=s["BodyText"], fontName=FONT, fontSize=7.7, leading=10, textColor=TEXT)
     add("CellB", parent=s["BodyText"], fontName=BOLD, fontSize=7.7, leading=10, textColor=colors.white)
     add("CodeBlock", parent=s["Code"], fontName="Courier", fontSize=7.4, leading=9.6, textColor=NAVY,
@@ -187,23 +203,40 @@ def picture(path: Path, width: float, caption: str, max_height: float = 15 * cm)
 
 def page_decor(canvas, doc):
     canvas.saveState()
-    canvas.setStrokeColor(colors.HexColor("#D6E0E8"))
-    canvas.line(1.6 * cm, 1.35 * cm, PAGE_W - 1.6 * cm, 1.35 * cm)
+    top = PAGE_H - 1.0 * cm
+    canvas.setFillColor(BLUE)
+    canvas.rect(1.6 * cm, top, 0.9 * cm, 0.12 * cm, fill=1, stroke=0)
+    canvas.setStrokeColor(colors.HexColor("#D9E2DC"))
+    canvas.setLineWidth(0.5)
+    canvas.line(2.6 * cm, top + 0.06 * cm, PAGE_W - 1.6 * cm, top + 0.06 * cm)
+    canvas.setFont(BOLD, 7.5)
+    canvas.setFillColor(NAVY)
+    canvas.drawString(1.6 * cm, top + 0.3 * cm, "CloudOpt")
     canvas.setFont(FONT, 7.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(1.6 * cm, 0.9 * cm, "CloudOpt : rapport complet du projet")
-    canvas.drawRightString(PAGE_W - 1.6 * cm, 0.9 * cm, f"Page {doc.page}")
+    canvas.drawString(1.6 * cm + pdfmetrics.stringWidth("CloudOpt ", BOLD, 7.5), top + 0.3 * cm, "· Rapport de projet")
+    canvas.drawRightString(PAGE_W - 1.6 * cm, top + 0.3 * cm, f"EMSI · Année universitaire {ACADEMIC_YEAR}")
+    canvas.setStrokeColor(colors.HexColor("#D9E2DC"))
+    canvas.line(1.6 * cm, 1.35 * cm, PAGE_W - 1.6 * cm, 1.35 * cm)
+    canvas.drawString(1.6 * cm, 0.9 * cm, " · ".join(AUTHORS))
+    canvas.setFont(BOLD, 7.5)
+    canvas.setFillColor(NAVY)
+    canvas.drawRightString(PAGE_W - 1.6 * cm, 0.9 * cm, f"{doc.page}")
     canvas.restoreState()
 
 
 def cover_decor(canvas, doc):
     canvas.saveState()
-    canvas.setFillColor(NAVY)
-    canvas.rect(0, 0, PAGE_W, PAGE_H, fill=1, stroke=0)
     canvas.setFillColor(BLUE)
-    canvas.rect(0, PAGE_H * 0.34, PAGE_W, 0.5 * cm, fill=1, stroke=0)
-    canvas.setFillColor(CYAN)
-    canvas.rect(0, PAGE_H * 0.34 - 0.25 * cm, PAGE_W, 0.25 * cm, fill=1, stroke=0)
+    canvas.rect(0, 0, PAGE_W, 1.5 * cm, fill=1, stroke=0)
+    canvas.setFillColor(NAVY)
+    canvas.rect(0, 1.5 * cm, PAGE_W, 0.18 * cm, fill=1, stroke=0)
+    canvas.setFillColor(GOLD)
+    canvas.rect(PAGE_W - 3.2 * cm, 1.5 * cm, 1.6 * cm, 0.18 * cm, fill=1, stroke=0)
+    canvas.setFont(FONT, 8.5)
+    canvas.setFillColor(colors.white)
+    canvas.drawString(1.6 * cm, 0.62 * cm, "École Marocaine des Sciences de l'Ingénieur · Membre de Honoris United Universities")
+    canvas.drawRightString(PAGE_W - 1.6 * cm, 0.62 * cm, f"Année universitaire {ACADEMIC_YEAR}")
     canvas.restoreState()
 
 
@@ -274,13 +307,13 @@ def architecture() -> Drawing:
 def chart_models(rounds: dict[str, dict], path: Path) -> Path:
     """Validation F1 and PR-AUC of every candidate, by round."""
     labels, f1, prauc, colors_ = [], [], [], []
-    palette = {"baseline": "#176B87", "r2": "#E9B949"}
+    palette = {"baseline": "#9AA7A0", "r2": "#0B8F3E"}
     for name, results in rounds.items():
         for key, cand in results["candidates"].items():
             labels.append(f"{key}\n({name})")
             f1.append(cand["validation"]["f1"])
             prauc.append(cand["validation"]["pr_auc"])
-            colors_.append(palette.get(name, "#64CCC5"))
+            colors_.append(palette.get(name, "#8CCBA3"))
     order = sorted(range(len(labels)), key=lambda i: f1[i])
     fig, axes = plt.subplots(1, 2, figsize=(10, 0.36 * len(labels) + 1.2), sharey=True)
     for ax, values, title in ((axes[0], f1, "F1 (validation, jour 6)"), (axes[1], prauc, "PR-AUC (validation)")):
@@ -307,7 +340,7 @@ def chart_test(evals: dict[str, dict], path: Path) -> Path:
     metrics = ["precision", "recall", "f1", "pr_auc"]
     fig, ax = plt.subplots(figsize=(10, 3.4))
     width = 0.8 / len(names)
-    palette = ["#176B87", "#9FC5D3", "#E9B949", "#F3DDA0", "#2E8B57", "#A8D5BA"]
+    palette = ["#0D5A2C", "#A9D3B8", "#0B8F3E", "#C9E6D3", "#E0522C", "#F3C2B3"]
     for i, (name, row) in enumerate(zip(names, rows)):
         xs = [m + i * width for m in range(len(metrics))]
         ax.bar(xs, [row[m] for m in metrics], width, label=name.replace("\n", " : "), color=palette[i % 6])
@@ -329,7 +362,7 @@ def chart_rows_by_day(gold: dict, path: Path) -> Path:
     days = sorted(gold["silver_rows_by_day"], key=int)
     values = [gold["silver_rows_by_day"][d] / 1e6 for d in days]
     split = ["train"] * 6 + ["validation", "test"]
-    palette = {"train": "#176B87", "validation": "#E9B949", "test": "#C94C4C"}
+    palette = {"train": "#0B8F3E", "validation": "#4D4D4F", "test": "#E0522C"}
     fig, ax = plt.subplots(figsize=(8, 2.6))
     bars = ax.bar([f"J{d}" for d in days], values, color=[palette[s] for s in split])
     for b, v in zip(bars, values):
@@ -352,11 +385,11 @@ def chart_stream(batches: list[dict], path: Path) -> Path | None:
         return None
     ids = [b["batch_id"] for b in batches]
     fig, ax1 = plt.subplots(figsize=(9, 2.8))
-    ax1.bar(ids, [b["input_rows"] for b in batches], color="#9FC5D3", label="mesures reçues")
+    ax1.bar(ids, [b["input_rows"] for b in batches], color="#C9E6D3", label="mesures reçues")
     ax1.set_ylabel("mesures / batch", fontsize=8)
     ax2 = ax1.twinx()
-    ax2.plot(ids, [b["processing_seconds"] for b in batches], color="#176B87", label="traitement (s)")
-    ax2.plot(ids, [b["mean_latency_seconds"] for b in batches], color="#C94C4C", label="latence moyenne (s)")
+    ax2.plot(ids, [b["processing_seconds"] for b in batches], color="#0D5A2C", label="traitement (s)")
+    ax2.plot(ids, [b["mean_latency_seconds"] for b in batches], color="#E0522C", label="latence moyenne (s)")
     ax2.set_ylabel("secondes", fontsize=8)
     ax1.set_xlabel("micro-batch", fontsize=8)
     lines = ax1.get_legend_handles_labels()[0] + ax2.get_legend_handles_labels()[0]
@@ -477,15 +510,34 @@ def build_story(data: dict) -> list:
     bronze, silver, quality, gold, pg = (data[k] for k in ("bronze", "silver", "quality", "gold", "pg"))
 
     # ---- cover
-    story += [Spacer(1, 6.2 * cm), P("CloudOpt", "Cover"), Spacer(1, 0.4 * cm),
-              P("Plateforme Big Data de surveillance prédictive et d'optimisation des ressources cloud", "CoverSub"),
-              Spacer(1, 0.3 * cm),
-              P("Rapport complet du projet : architecture, phases 0 à 11, problèmes rencontrés, résultats",
-                "CoverSub"),
-              Spacer(1, 9.6 * cm),
-              P(f"Alibaba Cluster Trace 2018 · PySpark 4.2 · Delta Lake · MinIO · PostgreSQL · MLflow · Kafka · "
-                f"Airflow · Grafana · Superset · GitHub Actions<br/><br/>Généré le "
-                f"{datetime.now(timezone.utc).strftime('%d/%m/%Y à %H:%M UTC')}", "CoverSub"),
+    from reportlab.lib.utils import ImageReader
+
+    lw, lh = ImageReader(str(LOGO)).getSize()
+    logo_w = 8.2 * cm
+    people = Table(
+        [[P("RÉALISÉ PAR", "CoverLabel"), P("ENCADRÉ PAR", "CoverLabel")],
+         [P("<br/>".join(AUTHORS), "CoverValue"), P(f"Prof : {SUPERVISOR}", "CoverValue")],
+         [Spacer(1, 6), ""],
+         [P("MODULE", "CoverLabel"), P("ANNÉE UNIVERSITAIRE", "CoverLabel")],
+         [P(MODULE, "CoverValue"), P(ACADEMIC_YEAR, "CoverValue")]],
+        colWidths=[8.2 * cm, 6.4 * cm], hAlign="CENTER")
+    people.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ("LINEBEFORE", (0, 0), (0, 1), 1.6, BLUE), ("LINEBEFORE", (1, 0), (1, 1), 1.6, BLUE),
+        ("LINEBEFORE", (0, 3), (0, 4), 1.6, BLUE), ("LINEBEFORE", (1, 3), (1, 4), 1.6, BLUE),
+    ]))
+    story += [Spacer(1, 0.4 * cm), Image(str(LOGO), width=logo_w, height=logo_w * lh / lw), Spacer(1, 2.6 * cm),
+              P("RAPPORT DE PROJET · BIG DATA", "CoverKicker"), Spacer(1, 0.35 * cm),
+              P("CloudOpt", "Cover"), Spacer(1, 0.3 * cm),
+              P("Plateforme Big Data de surveillance prédictive<br/>et d'optimisation des ressources cloud", "CoverSub"),
+              Spacer(1, 0.45 * cm),
+              P("Alibaba Cluster Trace 2018 · PySpark · Delta Lake · MinIO · PostgreSQL · MLflow · Kafka · "
+                "Airflow · Grafana · Superset · React", "CoverSmall"),
+              Spacer(1, 2.4 * cm), people, Spacer(1, 1.6 * cm),
+              P(f"Document généré le {datetime.now(timezone.utc).strftime('%d/%m/%Y')} à partir des rapports du dépôt",
+                "CoverSmall"),
               NextPageTemplate("body"), PageBreak()]
 
     # ---- summary
@@ -557,7 +609,8 @@ def build_story(data: dict) -> list:
 
     # ---- who did what
     story += [PageBreak(), P("3. Déroulé du projet et répartition du travail", "H1")]
-    story.append(P("Le tableau suit l'ordre chronologique. « L'équipe » désigne les membres du projet ; "
+    story.append(P(f"Le tableau suit l'ordre chronologique. « L'équipe » désigne les membres du projet "
+                   f"({', '.join(AUTHORS)}) ; "
                    "« Claude » l'assistant qui a écrit le code des phases 1 à 9, les tests et la documentation, "
                    "et qui a diagnostiqué les incidents. L'équipe a pris les décisions (baseline, tour r2, "
                    "ressources), lancé et surveillé les exécutions longues sur le Mac et validé chaque phase."))
@@ -674,7 +727,7 @@ def build_story_ml_onwards(data: dict) -> list:
         story.append(table(rows, [2 * cm, 4.2 * cm, 2.2 * cm, CONTENT_W - 8.4 * cm]))
         rounds = {"baseline": val_b, **({"r2": val_r2} if val_r2 else {})}
         story += picture(chart_models(rounds, CHARTS / "models_validation.png"), CONTENT_W,
-                         "Figure 6 : F1 et PR-AUC de validation de tous les candidats (bleu : baseline, or : r2).",
+                         "Figure 6 : F1 et PR-AUC de validation de tous les candidats (gris : baseline, vert : r2).",
                          12 * cm)
         rows = [["Tour", "Candidat", "Seuil", "Précision", "Rappel", "F1", "PR-AUC", "Fausses alertes / machine-h"]]
         for label, v in rounds.items():
