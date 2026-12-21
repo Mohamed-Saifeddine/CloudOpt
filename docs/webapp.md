@@ -10,9 +10,9 @@ docker compose --profile viz up -d webapp      # construit l'image au premier la
 | Page | Contenu | Données |
 |---|---|---|
 | Accueil | chiffres clés, architecture batch et temps réel, état des outils | `gold.usage_cube`, rapports `reports/validation`, registre MLflow |
-| Analyse Gold | CPU heure par heure sur 8 jours, surcharge, profil journalier, jours, machines et domaines de panne | `gold.fact_usage_hourly`, `gold.usage_cube` |
+| Analyse Gold | rapport interactif : filtres (CPU ou mémoire, jours, domaine, machine), KPI avec mini-graphes par jour, série horaire avec zoom, jours, profil horaire, carte de chaleur jour × heure, domaines et machines. Un clic sur un visuel filtre tous les autres ; le filtre est dans l'adresse de la page | `gold.fact_usage_hourly` (`/api/gold/explore`) |
 | Temps réel | chaîne animée Machines → Kafka → Spark → modèle → PostgreSQL → alertes, débit, retard de Spark, durée des batches, latence, précision et rappel glissants, dernières mesures et alertes, suivi d'une machine | `live.*`, mis à jour toutes les 2 s par WebSocket |
-| Modèle | champion, candidats comparés, évaluation sur le test, importance des features, seuil d'exploitation, parité du streaming | `reports/ml`, `reports/streaming`, registre MLflow |
+| Modèle | explorateur de seuil (curseur : précision, rappel, F1, fausses alertes et point sur la courbe précision-rappel, recalculés depuis l'histogramme des scores de validation du champion), champion, candidats comparés, évaluation sur le test, importance des features, seuil d'exploitation, parité du streaming | `reports/ml`, `reports/streaming`, registre MLflow |
 | Pipeline | couches et volumes, porte qualité, dernière construction Gold, runs Airflow, CI | `reports/validation`, `reports/airflow`, `reports/ci` |
 
 Chaque page renvoie vers l'outil qui porte le détail (Grafana, Superset, MLflow, Airflow,

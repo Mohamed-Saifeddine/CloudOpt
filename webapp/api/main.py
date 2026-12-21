@@ -166,6 +166,102 @@ def gold() -> dict:
             "links": LINKS}
 
 
+METRICS = {
+    # metric -> (weighted average, p95 column, overload rate column)
+    "cpu": ("cpu_avg", "cpu_p95", "cpu_overload_rate_pct"),
+    "mem": ("mem_avg", "mem_p95", "mem_overload_rate_pct"),
+}
+
+
+def _filters(days: str | None, domain: int | None, machine: str | None, hour: int | None,
+             skip: set[str] = frozenset()) -> tuple[str, list]:
+    """WHERE clause of gold.fact_usage_hourly for the active slicers (``skip`` keeps one out)."""
+    clauses, params = [], []
+    if days and "days" not in skip:
+        values = sorted({int(d) for d in days.split(",") if d.strip().isdigit()})
+        if values:
+            clauses.append("trace_day = ANY(%s)")
+            params.append(values)
+    if domain is not None and "domain" not in skip:
+        clauses.append("failure_domain_1 = %s")
+        params.append(domain)
+    if machine and "machine" not in skip:
+        clauses.append("machine_id = %s")
+        params.append(machine)
+    if hour is not None and "hour" not in skip:
+        clauses.append("hour_of_day = %s")
+        params.append(hour)
+    return ("WHERE " + " AND ".join(clauses)) if clauses else "", params
+
+
+@app.get("/api/gold/explore")
+def gold_explore(metric: str = "cpu", days: str | None = None, domain: int | None = None,
+                 machine: str | None = None, hour: int | None = None) -> dict:
+    """Interactive Gold report: every visual is filtered by the other slicers (cross-filtering).
+
+    A visual never filters itself: the day chart ignores the day filter and highlights the
+    selection instead, the same for domains, hours and machines (as in Power BI).
+    """
+    if metric not in METRICS:
+        raise HTTPException(400, f"metric must be one of {sorted(METRICS)}")
+    avg, p95, rate = METRICS[metric]
+    agg = (f"sum({avg} * measure_count) / nullif(sum(measure_count), 0) AS avg, avg({p95}) AS p95, "
+           f"sum({rate} * measure_count) / nullif(sum(measure_count), 0) AS overload_pct, "
+           f"count(*) FILTER (WHERE {p95} >= 80) AS saturated_hours, sum(measure_count) AS measures")
+    args = (days, domain, machine, hour)
+    where, params = _filters(*args)
+    with db() as c:
+        q = lambda sql, p: clean(c.execute(sql, p).fetchall())  # noqa: E731
+        kpis = q(f"SELECT {agg}, count(DISTINCT machine_id) AS machines, count(*) AS machine_hours "
+                 f"FROM gold.fact_usage_hourly {where}", params)[0]
+        hourly = q(f"SELECT hour_ts, trace_day, {agg} FROM gold.fact_usage_hourly {where} "
+                   f"GROUP BY hour_ts, trace_day ORDER BY hour_ts", params)
+        w, p = _filters(*args, skip={"days"})
+        by_day = q(f"SELECT trace_day, {agg}, count(DISTINCT machine_id) AS machines FROM gold.fact_usage_hourly {w} "
+                   f"GROUP BY trace_day ORDER BY trace_day", p)
+        w, p = _filters(*args, skip={"days", "hour"})
+        heat = q(f"SELECT trace_day, hour_of_day, {agg} FROM gold.fact_usage_hourly {w} "
+                 f"GROUP BY trace_day, hour_of_day", p)
+        w, p = _filters(*args, skip={"hour"})
+        by_hour = q(f"SELECT hour_of_day, {agg} FROM gold.fact_usage_hourly {w} GROUP BY hour_of_day "
+                    f"ORDER BY hour_of_day", p)
+        w, p = _filters(*args, skip={"domain", "machine"})
+        domains = q(f"SELECT failure_domain_1 AS domain, {agg}, count(DISTINCT machine_id) AS machines "
+                    f"FROM gold.fact_usage_hourly {w} GROUP BY failure_domain_1 "
+                    f"ORDER BY overload_pct DESC NULLS LAST LIMIT 15", p)
+        if domain is not None and all(d["domain"] != domain for d in domains):
+            w, p = _filters(*args, skip={"machine"})
+            domains += q(f"SELECT failure_domain_1 AS domain, {agg}, count(DISTINCT machine_id) AS machines "
+                         f"FROM gold.fact_usage_hourly {w} GROUP BY failure_domain_1", p)
+        w, p = _filters(*args, skip={"machine"})
+        machines = q(f"SELECT machine_id, min(failure_domain_1) AS domain, {agg} FROM gold.fact_usage_hourly {w} "
+                     f"GROUP BY machine_id ORDER BY overload_pct DESC NULLS LAST, avg DESC LIMIT 15", p)
+        if machine and all(m["machine_id"] != machine for m in machines):
+            w, p = _filters(*args)
+            machines += q(f"SELECT machine_id, min(failure_domain_1) AS domain, {agg} FROM gold.fact_usage_hourly {w} "
+                          f"GROUP BY machine_id", p)
+        detail = None
+        if machine:
+            w, p = _filters(days, None, machine, None)
+            detail = q(f"SELECT hour_ts, {avg} AS avg, {p95} AS p95, {rate} AS overload_pct, measure_count "
+                       f"FROM gold.fact_usage_hourly {w} ORDER BY hour_ts", p)
+    return {"metric": metric, "filters": {"days": days, "domain": domain, "machine": machine, "hour": hour},
+            "kpis": kpis, "hourly": hourly, "by_day": by_day, "heat": heat, "by_hour": by_hour,
+            "domains": domains, "machines": machines, "machine_detail": detail}
+
+
+@app.get("/api/gold/search")
+def gold_search(q: str = "") -> dict:
+    """Machines and failure domains whose id starts with the typed text (slicer search)."""
+    text = q.strip()
+    machines = rows("SELECT machine_id FROM gold.usage_cube WHERE grain = 'machine' AND machine_id ILIKE %s "
+                    "ORDER BY length(machine_id), machine_id LIMIT 8", (f"{text}%" if text.startswith("m_") else f"m_{text}%",))
+    domains = rows("SELECT failure_domain_1 FROM gold.usage_cube WHERE grain = 'failure_domain_1' "
+                   "AND failure_domain_1::text LIKE %s ORDER BY failure_domain_1 LIMIT 8", (f"{text}%",)) \
+        if text.isdigit() else []
+    return {"machines": [r["machine_id"] for r in machines], "domains": [r["failure_domain_1"] for r in domains]}
+
+
 # -------------------------------------------------------------------------------- model
 
 
@@ -218,6 +314,28 @@ def model() -> dict:
         "stream": report("streaming/06d_stream_evaluation.json"),
         "links": LINKS,
     }
+
+
+@app.get("/api/model/histogram")
+def model_histogram(run_id: str | None = None) -> dict:
+    """Validation score histogram of a run (default: the champion), from its MLflow artifact.
+
+    1000 bins per class: the site recomputes precision, recall, F1 and false alerts at any
+    threshold, exactly as 05_train_compare_models.py did on day 6.
+    """
+    import urllib.request
+
+    run_id = run_id or (champion() or {}).get("run_id")
+    if not run_id:
+        raise HTTPException(503, "MLflow unreachable")
+    url = f"{MLFLOW}/get-artifact?path=validation/score_histogram.json&run_uuid={run_id}"
+    with urllib.request.urlopen(url, timeout=5) as response:
+        raw = json.loads(response.read())
+    bins = [[0, 0] for _ in range(1000)]
+    for key, count in raw.items():
+        b, label = (int(x) for x in key.split(":"))
+        bins[min(b, 999)][label] += int(count)
+    return {"run_id": run_id, "seconds_per_row": 10, "bins": bins}
 
 
 # ----------------------------------------------------------------------------- pipeline

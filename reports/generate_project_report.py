@@ -872,8 +872,18 @@ def build_story_ml_onwards(data: dict) -> list:
                    "Thème clair ou sombre au choix, polices et données servies en local."))
     story += picture(SHOTS / "web_live_light.png", CONTENT_W, "Figure 14 : site CloudOpt, page Temps réel (thème clair).",
                      15.5 * cm)
-    story += picture(SHOTS / "web_model_dark.png", CONTENT_W, "Figure 15 : site CloudOpt, page Modèle (thème sombre).",
-                     13 * cm)
+    story.append(P("Les pages Analyse Gold et Modèle sont des rapports interactifs, dans l'esprit de Power BI. Sur Analyse "
+                   "Gold, des filtres (CPU ou mémoire, jours, domaine de panne, machine) et un clic sur n'importe quel "
+                   "visuel (barre d'un jour, heure, case de la carte de chaleur jour × heure, domaine, machine) filtrent "
+                   "tous les autres ; les KPI se recalculent, la série horaire se zoome, une machine s'ouvre en détail. "
+                   "Sur Modèle, un curseur déplace le seuil d'alerte : précision, rappel, F1 et fausses alertes sont "
+                   "recalculés en direct depuis l'histogramme des scores de validation du champion (1 000 cases par "
+                   "classe, artefact MLflow), et retrouvent exactement les chiffres du pipeline (F1 0,536 à 0,90 ; "
+                   "1,99 fausse alerte par machine-heure à 0,938)."))
+    story += picture(SHOTS / "web_gold_interactive_dark.png", CONTENT_W,
+                     "Figure 15 : Analyse Gold filtrée sur le jour 7 et le domaine 111 (thème sombre).", 15 * cm)
+    story += picture(SHOTS / "web_model_threshold_light.png", CONTENT_W,
+                     "Figure 16 : explorateur du seuil d'alerte, au seuil d'exploitation 0,938.", 11 * cm)
 
     # ---- issues
     story += [PageBreak(), P("14. Problèmes rencontrés et corrections", "H1")]

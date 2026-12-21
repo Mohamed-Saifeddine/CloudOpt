@@ -1,3 +1,4 @@
+import { ThresholdExplorer } from "../components/ThresholdExplorer.jsx";
 import { fmt, Kpi, Loading, PageHead, ToolLink, useApi } from "../lib.jsx";
 
 const NAMES = {
@@ -36,6 +37,10 @@ export default function Model() {
         <Kpi label="F1 sur le test (jour 7)" value={fmt.dec(r2?.model.test.f1, 3)} note={`règle CPU ≥ 70 % : ${fmt.dec(r2?.reference_rule.test.f1, 3)}`} />
         <Kpi label="PR-AUC sur le test" value={fmt.dec(r2?.model.test.pr_auc, 3)} note={`règle : ${fmt.dec(r2?.reference_rule.test.pr_auc, 3)}`} />
         <Kpi label="Seuils" value={champion ? `${fmt.dec(Number(champion.threshold), 2)} / ${fmt.dec(Number(champion.operating_threshold), 3)}` : "–"} note="F1 max / exploitation (≤ 2 fausses alertes/h)" />
+      </div>
+
+      <div className="section">
+        <ThresholdExplorer champion={champion} />
       </div>
 
       <div className="section card">
