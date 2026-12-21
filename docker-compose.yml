@@ -410,6 +410,32 @@ services:
       timeout: 5s
       retries: 20
 
+  # ---------------------------------------------------------------- web
+  webapp:
+    image: cloudopt/webapp:1.0
+    build: webapp
+    pull_policy: build
+    profiles: [viz]
+    container_name: cloudopt-webapp
+    environment:
+      CLOUDOPT_DB_PASSWORD: ${CLOUDOPT_DB_PASSWORD:-cloudopt}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      CLOUDOPT_REPORTS: /workspace/reports
+      # Links of the site, as the browser reaches the tools (host ports).
+      LINK_GRAFANA: http://localhost:${GRAFANA_PORT:-3000}
+      LINK_SUPERSET: http://localhost:${SUPERSET_PORT:-8088}
+      LINK_MLFLOW: http://localhost:${MLFLOW_HOST_PORT:-5001}
+      LINK_AIRFLOW: http://localhost:${AIRFLOW_PORT:-8080}
+      LINK_KAFKA_UI: http://localhost:${KAFKA_UI_PORT:-8085}
+      LINK_MINIO: http://localhost:${MINIO_CONSOLE_PORT:-9101}
+    ports:
+      - "${WEBAPP_PORT:-8090}:8000"
+    volumes:
+      - ./reports:/workspace/reports:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   minio-data:
   postgres-data:

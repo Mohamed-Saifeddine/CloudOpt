@@ -30,6 +30,7 @@ Le premier `up` construit quatre images locales (`cloudopt/spark`, `cloudopt/mlf
 | Kafka UI | stream | http://localhost:8085 | aucun |
 | Superset | viz | http://localhost:8088 | `SUPERSET_ADMIN_USER` / `SUPERSET_ADMIN_PASSWORD` |
 | Grafana | viz | http://localhost:3000 | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` |
+| Site CloudOpt (React + API) | viz | http://localhost:8090 | aucun (`docs/webapp.md`) |
 
 Chaque port se change dans `.env` (`JUPYTER_PORT`, `POSTGRES_PORT`, `MLFLOW_HOST_PORT`, `AIRFLOW_PORT`…).
 

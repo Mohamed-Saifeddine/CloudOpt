@@ -23,3 +23,7 @@ tmp/
 models/
 mlruns/
 
+
+# CloudOpt website (React build and Node modules are generated).
+webapp/frontend/node_modules/
+webapp/frontend/dist/
