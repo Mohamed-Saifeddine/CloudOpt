@@ -408,6 +408,9 @@ HISTORY = [
     ("7. Airflow", "20 déc.", CLAUDE, "DAG cloudopt_pipeline (9 tâches DockerOperator), porte qualité, promotion."),
     ("8. CI", "20 déc.", CLAUDE, "GitHub Actions : 3 jobs (contrôles statiques, tests Spark, DAG Airflow)."),
     ("9. Documentation", "20 déc.", CLAUDE, "Ce rapport, généré depuis les rapports JSON du dépôt."),
+    ("11. Site web", "20 déc.", f"{CLAUDE} + {TEAM}",
+     "Site React + API FastAPI (5 pages, temps réel par WebSocket, thème clair/sombre). L'équipe : demande, "
+     "choix de React, exigences de design (nom CloudOpt visible, sobre)."),
     ("10. Améliorations", "20 déc.", f"{CLAUDE} + {TEAM}",
      "Seuil d'exploitation (≤ 2 fausses alertes / machine-heure), run Airflow complet Silver -> Gold -> PostgreSQL, "
      "performance glissante en direct dans Grafana, actions GitHub sur Node 24. L'équipe : choix des améliorations, "
@@ -459,6 +462,9 @@ ISSUES = [
     ("Streaming", "Deux jobs de streaming en même temps pendant un redémarrage",
      "pkill absent de l'image : l'ancien job n'avait pas été arrêté",
      "Arrêt par PID via /proc, puis relance unique avec --reset ; sorties recomptées (430 502 = messages envoyés)"),
+    ("Streaming", "Job arrêté : « Unable to clear output directory » sur l'état",
+     "l'état était réécrit dans l'un de deux dossiers alternés ; une reprise pouvait viser le dossier lu",
+     "Un dossier par batch, le pointeur garde l'état précédent : un batch rejoué relit l'état d'avant lui (test)"),
     ("Streaming", "Fausse alerte de parité au début du rejeu",
      "Gold voit les minutes d'avant le rejeu, le flux non",
      "Parité contrôlée sur les lignes dont les 30 min sont entièrement streamées ; "
@@ -474,7 +480,7 @@ def build_story(data: dict) -> list:
     story += [Spacer(1, 6.2 * cm), P("CloudOpt", "Cover"), Spacer(1, 0.4 * cm),
               P("Plateforme Big Data de surveillance prédictive et d'optimisation des ressources cloud", "CoverSub"),
               Spacer(1, 0.3 * cm),
-              P("Rapport complet du projet : architecture, phases 0 à 10, problèmes rencontrés, résultats",
+              P("Rapport complet du projet : architecture, phases 0 à 11, problèmes rencontrés, résultats",
                 "CoverSub"),
               Spacer(1, 9.6 * cm),
               P(f"Alibaba Cluster Trace 2018 · PySpark 4.2 · Delta Lake · MinIO · PostgreSQL · MLflow · Kafka · "
@@ -854,13 +860,28 @@ def build_story_ml_onwards(data: dict) -> list:
         if ci.get("github_run"):
             story.append(P(f"Exécution GitHub Actions : {ci['github_run']}", "Body"))
 
+    # ---- website
+    story += [PageBreak(), P("13. Site web CloudOpt (React)", "H1")]
+    story.append(P("Un site React, servi avec son API FastAPI par le conteneur webapp (http://localhost:8090), "
+                   "présente la plateforme à côté de Grafana et Superset, qui restent les outils d'analyse. Cinq "
+                   "pages : Accueil, Analyse Gold, Temps réel, Modèle et Pipeline. La page Temps réel reçoit l'état du "
+                   "flux toutes les 2 secondes par WebSocket : la chaîne Machines → Kafka → Spark → modèle → "
+                   "PostgreSQL → alertes s'anime avec le débit réel, et affiche le retard de Spark (lu dans la "
+                   "progression Spark, table live.kafka_progress), la durée des batches, la latence, la précision et "
+                   "le rappel glissants, les dernières mesures suivies de Kafka au résultat et une machine au choix. "
+                   "Thème clair ou sombre au choix, polices et données servies en local."))
+    story += picture(SHOTS / "web_live_light.png", CONTENT_W, "Figure 14 : site CloudOpt, page Temps réel (thème clair).",
+                     15.5 * cm)
+    story += picture(SHOTS / "web_model_dark.png", CONTENT_W, "Figure 15 : site CloudOpt, page Modèle (thème sombre).",
+                     13 * cm)
+
     # ---- issues
-    story += [PageBreak(), P("13. Problèmes rencontrés et corrections", "H1")]
+    story += [PageBreak(), P("14. Problèmes rencontrés et corrections", "H1")]
     story.append(table([["Phase", "Symptôme", "Cause", "Correction"]] + [list(i) for i in ISSUES],
                        [1.6 * cm, 4.4 * cm, 4.6 * cm, CONTENT_W - 10.6 * cm]))
 
     # ---- limits
-    story += [P("14. Limites et suites possibles", "H1")]
+    story += [P("15. Limites et suites possibles", "H1")]
     story += bullets([
         "Les modèles sont ajustés sur un échantillon (0,5 % puis 2 % du train) faute de mémoire : un cluster "
         "Spark plus grand permettrait d'utiliser tout le train.",
@@ -876,7 +897,7 @@ def build_story_ml_onwards(data: dict) -> list:
     ])
 
     # ---- appendix
-    story += [P("15. Annexe : reproduire", "H1")]
+    story += [P("16. Annexe : reproduire", "H1")]
     story.append(Paragraph(
         "cp .env.example .env && docker compose up -d<br/>"
         "docker compose exec notebook python src/pipelines/bronze_ingest.py<br/>"
@@ -893,9 +914,10 @@ def build_story_ml_onwards(data: dict) -> list:
         "docker compose exec -d notebook python src/pipelines/06c_stream_predict.py --reset<br/>"
         "docker compose exec notebook python src/pipelines/06b_replay_to_kafka.py --speed 30 --minutes 240<br/>"
         "docker compose exec notebook python src/pipelines/06d_evaluate_stream.py<br/>"
-        "docker compose --profile batch up -d  # Airflow : DAG cloudopt_pipeline", S["CodeBlock"]))
+        "docker compose --profile batch up -d  # Airflow : DAG cloudopt_pipeline<br/>"
+        "docker compose --profile viz up -d webapp  # site CloudOpt : http://localhost:8090", S["CodeBlock"]))
     story.append(P("Documentation détaillée : docs/infrastructure.md, bronze.md, silver_quality.md, gold.md, "
-                   "visualisation.md, ml.md, streaming.md, airflow.md, ci.md.", "Body"))
+                   "visualisation.md, ml.md, streaming.md, airflow.md, ci.md, webapp.md.", "Body"))
     return story
 
 
