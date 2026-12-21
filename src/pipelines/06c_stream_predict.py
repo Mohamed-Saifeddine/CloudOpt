@@ -111,6 +111,18 @@ DDL = [
     )""",
     f"CREATE INDEX IF NOT EXISTS alerts_event_ts ON {SCHEMA}.alerts (event_ts)",
     f"CREATE INDEX IF NOT EXISTS alerts_batch ON {SCHEMA}.alerts (batch_id)",
+    # Spark's own progress report after each trigger: what Kafka holds, what Spark has read.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.kafka_progress (
+        batch_id bigint PRIMARY KEY,
+        reported_at timestamp NOT NULL,
+        kafka_latest_offset bigint,
+        spark_end_offset bigint,
+        lag_messages bigint,
+        input_rows bigint,
+        input_rows_per_second double precision,
+        processed_rows_per_second double precision,
+        trigger_ms bigint
+    )""",
     f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.stream_batches (
         batch_id bigint PRIMARY KEY,
         processed_at timestamp NOT NULL,
@@ -183,8 +195,10 @@ def ensure_topics(bootstrap: str, topics: list[str], partitions: int = 3) -> Non
 class State:
     """Between batches: the last 30 minutes of each machine and its last positive time.
 
-    Kept as Parquet on disk (two slots written in turn), so the state survives a restart
-    and each batch reads a short plan instead of an ever-growing lineage.
+    Kept as Parquet on disk, one folder per batch (``b<batch_id>``), so the state survives a
+    restart and each batch reads a short plan instead of an ever-growing lineage. The pointer
+    keeps the previous state too: a batch replayed after a crash reads the state from before
+    it, never the folder it is about to write. Older folders are deleted.
     """
 
     def __init__(self, spark, root: Path) -> None:
@@ -192,21 +206,66 @@ class State:
         self.root.mkdir(parents=True, exist_ok=True)
         self.pointer = root / "current.json"
 
-    def load(self) -> tuple[DataFrame | None, DataFrame | None]:
-        if not self.pointer.exists():
+    def _pointer(self) -> dict | None:
+        return json.loads(self.pointer.read_text()) if self.pointer.exists() else None
+
+    def _before(self, batch_id: int) -> dict | None:
+        """The state written by the last batch before ``batch_id``."""
+        current = self._pointer()
+        while current and current.get("batch_id", -1) >= batch_id:
+            current = current.get("previous")
+        return current
+
+    def load(self, batch_id: int) -> tuple[DataFrame | None, DataFrame | None]:
+        current = self._before(batch_id)
+        if not current:
             return None, None
-        current = json.loads(self.pointer.read_text())
         read = lambda name: self.spark.read.parquet(f"file://{self.root / current['slot'] / name}")  # noqa: E731
         positives = read("last_positive") if current.get("has_positives") else None
         return read("history"), positives
 
     def save(self, batch_id: int, history: DataFrame, positives: DataFrame | None) -> None:
-        slot = f"slot{batch_id % 2}"
-        history.write.mode("overwrite").parquet(f"file://{self.root / slot / 'history'}")
+        slot = f"b{batch_id}"
+        shutil.rmtree(self.root / slot, ignore_errors=True)
+        history.write.parquet(f"file://{self.root / slot / 'history'}")
         if positives is not None:
-            positives.write.mode("overwrite").parquet(f"file://{self.root / slot / 'last_positive'}")
-        self.pointer.write_text(json.dumps({"slot": slot, "batch_id": batch_id,
-                                            "has_positives": positives is not None}))
+            positives.write.parquet(f"file://{self.root / slot / 'last_positive'}")
+        previous = self._before(batch_id)
+        if previous:
+            previous.pop("previous", None)
+        current = {"slot": slot, "batch_id": batch_id, "has_positives": positives is not None, "previous": previous}
+        self.pointer.write_text(json.dumps(current))
+        keep = {slot, previous["slot"] if previous else None}
+        for folder in self.root.iterdir():
+            if folder.is_dir() and folder.name not in keep:
+                shutil.rmtree(folder, ignore_errors=True)
+
+
+def offset_total(offsets) -> int | None:
+    """Sum of the partition offsets of a Kafka source progress ({topic: {partition: offset}})."""
+    if isinstance(offsets, str):
+        offsets = json.loads(offsets)
+    if not offsets:
+        return None
+    return sum(int(o) for partitions in offsets.values() for o in partitions.values())
+
+
+def record_progress(monitor: Postgres, progress: dict | None, reported: int | None) -> int | None:
+    """Write Spark's progress of the last trigger to live.kafka_progress (once per batch)."""
+    if not progress or progress.get("batchId") == reported or not progress.get("sources"):
+        return reported
+    source = progress["sources"][0]
+    latest, end = offset_total(source.get("latestOffset")), offset_total(source.get("endOffset"))
+    value = lambda v: "NULL" if v is None else str(v)  # noqa: E731
+    lag = None if latest is None or end is None else latest - end
+    monitor.execute(
+        f"DELETE FROM {SCHEMA}.kafka_progress WHERE batch_id = {int(progress['batchId'])}",
+        f"INSERT INTO {SCHEMA}.kafka_progress VALUES ({int(progress['batchId'])}, now() AT TIME ZONE 'UTC', "
+        f"{value(latest)}, {value(end)}, {value(lag)}, {int(source.get('numInputRows') or 0)}, "
+        f"{float(source.get('inputRowsPerSecond') or 0)}, {float(source.get('processedRowsPerSecond') or 0)}, "
+        f"{int((progress.get('durationMs') or {}).get('triggerExecution') or 0)})",
+    )
+    return progress["batchId"]
 
 
 def main() -> None:
@@ -231,7 +290,8 @@ def main() -> None:
     if args.reset:
         for path in (checkpoint, state_dir):
             shutil.rmtree(path, ignore_errors=True)
-        postgres.execute(*(f"DROP TABLE IF EXISTS {SCHEMA}.{t}" for t in ("predictions", "alerts", "stream_batches")))
+        postgres.execute(*(f"DROP TABLE IF EXISTS {SCHEMA}.{t}"
+                           for t in ("predictions", "alerts", "stream_batches", "kafka_progress")))
         print("[06c] reset: checkpoint, state and live tables dropped", flush=True)
     postgres.execute(*DDL)
 
@@ -254,7 +314,7 @@ def main() -> None:
             events.unpersist()
             return
         progress["last_data"] = time.monotonic()
-        history, last_pos = state.load()
+        history, last_pos = state.load(batch_id)
         context = with_history(history, events).persist()
 
         features = serving_features(context, meta)
@@ -318,9 +378,12 @@ def main() -> None:
     )
     print(f"[06c] {datetime.now(timezone.utc).isoformat()} streaming {args.topic} -> {SCHEMA}.* "
           f"every {args.trigger_seconds} s", flush=True)
+    monitor = Postgres(spark, args.jdbc_url, args.user, password)
+    reported = None
     try:
         while query.isActive:
             time.sleep(2)
+            reported = record_progress(monitor, query.lastProgress, reported)
             if args.max_batches and progress["batches"] >= args.max_batches:
                 print(f"[06c] {args.max_batches} batches processed: stopping", flush=True)
                 break
@@ -331,6 +394,7 @@ def main() -> None:
             raise query.exception()
     finally:
         query.stop()
+        monitor.close()
         postgres.close()
         spark.stop()
 

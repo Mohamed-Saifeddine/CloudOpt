@@ -52,6 +52,7 @@ Silver machine_usage (jour 7)
 | `live.predictions` | mesure notée | `machine_id`, `event_ts` (temps de trace), CPU, mémoire, `cpu_max_5m`, `cpu_mean_30m`, `history_coverage_rate`, `overload_probability`, `predicted_overload`, `threshold`, `model_version`, `batch_id`, `kafka_ts`, `scored_at` |
 | `live.alerts` | alerte ouverte | idem, pour la mesure qui ouvre l'épisode |
 | `live.stream_batches` | micro-batch | volumes, alertes, machines, durée de traitement, latence moyenne et max Kafka -> PostgreSQL |
+| `live.kafka_progress` | micro-batch | progression de Spark : offsets écrits dans Kafka et lus, retard, débits (site web, page Temps réel) |
 | `live.stream_evaluation` | contrôle `06d` | précision, rappel, F1, précision des alertes, parité, latence |
 
 ## Commandes

@@ -120,3 +120,31 @@ def test_alerts_open_once_per_episode(spark):
     assert alerts == [("m_1", 600), ("m_2", 610)]
     state = {r.machine_id: r.event_time_s for r in latest_positive(second, state).collect()}
     assert state == {"m_1": 600, "m_2": 610}
+
+
+def _stream_module():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "src/pipelines/06c_stream_predict.py"
+    spec = importlib.util.spec_from_file_location("stream_predict", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_state_survives_a_replayed_batch(spark, tmp_path):
+    """A batch replayed after a crash reads the state from before it, never its own folder."""
+    state = _stream_module().State(spark, tmp_path)
+    frame = lambda n: spark.range(n).withColumnRenamed("id", "machine_id")  # noqa: E731
+    assert state.load(0) == (None, None)
+    state.save(0, frame(1), None)
+    state.save(1, frame(2), frame(1))
+    history, positives = state.load(2)
+    assert history.count() == 2 and positives.count() == 1
+    # Batch 1 is replayed: it must see batch 0's state and can rewrite its own folder.
+    history, positives = state.load(1)
+    assert history.count() == 1 and positives is None
+    state.save(1, frame(3), None)
+    assert state.load(2)[0].count() == 3
+    assert sorted(p.name for p in tmp_path.iterdir() if p.is_dir()) == ["b0", "b1"]
