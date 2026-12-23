@@ -1,0 +1,1596 @@
+% CloudOpt : rapport de projet (module Processus décisionnel BigData, EMSI 2026-2027)
+% Compilation : tectonic main.tex   (ou XeLaTeX / LuaLaTeX, ou pdfLaTeX, ou Overleaf)
+\documentclass[11pt,a4paper,oneside]{report}
+
+% ------------------------------------------------------------------ paquets
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[french]{babel}
+\usepackage[a4paper,top=2.6cm,bottom=2.4cm,left=2.4cm,right=2.4cm,headheight=15pt]{geometry}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% ------------------------------------------------------------------ couleurs EMSI
+\definecolor{emsigreen}{HTML}{0B8F3E}
+\definecolor{emsidark}{HTML}{0D5A2C}
+\definecolor{emsigrey}{HTML}{4D4D4F}
+\definecolor{emsiorange}{HTML}{E0522C}
+\definecolor{emsipale}{HTML}{EDF6F0}
+\definecolor{muted}{HTML}{6B6F76}
+
+\hypersetup{colorlinks=true,linkcolor=emsidark,urlcolor=emsigreen,citecolor=emsigreen,
+  pdftitle={CloudOpt : rapport de projet},pdfauthor={Mohamed Saifeddine, Mouad Bakkouch, Ahmed Yassine Moustaghfire}}
+
+% ------------------------------------------------------------------ titres
+\titleformat{\chapter}[display]
+  {\sffamily\color{emsidark}}
+  {\normalsize\bfseries\color{emsigreen}\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {4pt}
+  {\Huge\bfseries}
+  [\vspace{4pt}{\color{emsigreen}\titlerule[1.2pt]}]
+\titleformat{name=\chapter,numberless}[display]
+  {\sffamily\color{emsidark}}{}{0pt}{\Huge\bfseries}[\vspace{4pt}{\color{emsigreen}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{emsidark}}{\color{emsigreen}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{emsigrey}}{\color{emsigreen}\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+% ------------------------------------------------------------------ sommaire
+\renewcommand{\cfttoctitlefont}{\sffamily\Huge\bfseries\color{emsidark}}
+\renewcommand{\cftchapfont}{\sffamily\bfseries\color{emsidark}}
+\renewcommand{\cftchappagefont}{\sffamily\bfseries\color{emsidark}}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\color{emsigrey}}
+\setlength{\cftbeforechapskip}{7pt}
+\addto\captionsfrench{\renewcommand{\contentsname}{Sommaire}}
+\addto\captionsfrench{\renewcommand{\listfigurename}{Liste des figures}}
+\addto\captionsfrench{\renewcommand{\listtablename}{Liste des tableaux}}
+\addto\captionsfrench{\renewcommand{\bibname}{Bibliographie}}
+
+% ------------------------------------------------------------------ en-têtes
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\textcolor{emsidark}{\textbf{CloudOpt}}\textcolor{muted}{ · Rapport de projet}}
+\fancyhead[R]{\sffamily\footnotesize\textcolor{muted}{EMSI · Année universitaire 2026-2027}}
+\fancyfoot[C]{\sffamily\footnotesize\textcolor{emsidark}{\thepage}}
+\renewcommand{\headrule}{{\color{emsigreen}\hrule width\headwidth height 0.6pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\footnotesize\textcolor{emsidark}{\thepage}}\renewcommand{\headrulewidth}{0pt}}
+
+% ------------------------------------------------------------------ divers
+\captionsetup{font={small,sf},labelfont={bf,color=emsidark},labelsep=period,justification=centering}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\small #1}}
+% tableaux : traits de colonnes, en-tête teinté, titre en dessous
+\setlength{\arrayrulewidth}{0.5pt}
+\arrayrulecolor{emsigrey!70}
+\newcommand{\thead}[1]{\textbf{\sffamily\small #1}}
+\newcommand{\hrow}{\rowcolor{emsipale}}
+\captionsetup[table]{skip=6pt}
+% code
+\definecolor{codebg}{HTML}{F6F8F7}
+\lstset{basicstyle=\ttfamily\scriptsize, backgroundcolor=\color{codebg}, frame=leftline, framerule=2pt,
+  rulecolor=\color{emsigreen}, xleftmargin=10pt, framexleftmargin=6pt, breaklines=true, columns=fullflexible,
+  keepspaces=true, showstringspaces=false, keywordstyle=\color{emsidark}\bfseries, commentstyle=\color{muted}\itshape,
+  stringstyle=\color{emsiorange!80!black}, upquote=true, aboveskip=8pt, belowskip=8pt,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c c}}1 {ê}{{\^e}}1 {É}{{\'E}}1 {ù}{{\`u}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {→}{{$\rightarrow$}}1 {×}{{$\times$}}1}
+\renewcommand{\lstlistingname}{Code}
+\renewcommand{\lstlistlistingname}{Liste des extraits de code}
+\newcommand{\keypoint}[1]{\par\noindent\colorbox{emsipale}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #1}}\par}
+
+\begin{document}
+
+% ================================================================== page de garde
+\begin{titlepage}
+  \newgeometry{top=1.6cm,bottom=1.6cm,left=2.2cm,right=2.2cm}
+  \centering
+  \includegraphics[width=8.2cm]{emsi_logo.png}\par
+  \vspace{2.6cm}
+  {\sffamily\small\bfseries\color{emsigreen} RAPPORT DE PROJET · BIG DATA\par}
+  \vspace{0.5cm}
+  {\sffamily\fontsize{44}{50}\selectfont\bfseries\color{emsidark} CloudOpt\par}
+  \vspace{0.5cm}
+  {\sffamily\Large\color{emsigrey} Plateforme Big Data de surveillance prédictive\\ et d'optimisation des ressources cloud\par}
+  \vspace{0.5cm}
+  {\sffamily\footnotesize\color{muted} Alibaba Cluster Trace 2018 · Apache Spark · Delta Lake · MinIO · PostgreSQL · MLflow · Kafka · Airflow · Grafana\par}
+  \vspace{2.4cm}
+  \begin{tabular}{@{}p{7.6cm}p{6cm}@{}}
+    {\color{emsigreen}\vrule width 1.6pt}\hspace{8pt}\begin{minipage}[t]{7cm}\sffamily
+      {\footnotesize\bfseries\color{emsigreen} RÉALISÉ PAR}\\[2pt]
+      Mohamed Saifeddine\\ Mouad Bakkouch\\ Ahmed Yassine Moustaghfire\end{minipage}
+    &
+    {\color{emsigreen}\vrule width 1.6pt}\hspace{8pt}\begin{minipage}[t]{5.4cm}\sffamily
+      {\footnotesize\bfseries\color{emsigreen} ENCADRÉ PAR}\\[2pt]
+      Prof : M. Mdarbi\end{minipage}\\[1.4cm]
+    {\color{emsigreen}\vrule width 1.6pt}\hspace{8pt}\begin{minipage}[t]{7cm}\sffamily
+      {\footnotesize\bfseries\color{emsigreen} MODULE}\\[2pt]
+      Processus décisionnel BigData\end{minipage}
+    &
+    {\color{emsigreen}\vrule width 1.6pt}\hspace{8pt}\begin{minipage}[t]{5.4cm}\sffamily
+      {\footnotesize\bfseries\color{emsigreen} ANNÉE UNIVERSITAIRE}\\[2pt]
+      2026-2027\end{minipage}
+  \end{tabular}
+  \vfill
+  {\color{emsigreen}\rule{\linewidth}{3pt}}\par\vspace{2pt}
+  {\sffamily\footnotesize\color{emsigrey} École Marocaine des Sciences de l'Ingénieur · Membre de Honoris United Universities\par}
+  \restoregeometry
+\end{titlepage}
+
+% ================================================================== résumé
+\pagenumbering{roman}
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+\paragraph{Contexte et problématique.} Dans un centre de données, une machine dont le processeur sature ralentit tous les
+services qu'elle héberge, et lorsque la surcharge est constatée il est déjà trop tard pour déplacer la charge. Ce projet,
+réalisé dans le cadre du module \emph{Processus décisionnel BigData}, présente CloudOpt, une plateforme Big Data qui
+transforme les mesures brutes d'un centre de données en informations utiles à la décision : des indicateurs de capacité
+et une prévision des surcharges, utilisable en temps réel. Les données utilisées sont celles de l'\emph{Alibaba Cluster
+Trace 2018} : 4\,034 machines d'un centre de production, une mesure toutes les 10 secondes pendant 8 jours, soit
+247 millions de lignes (CPU, mémoire, réseau, disque) et la description de chaque machine.
+
+\paragraph{Architecture.} La plateforme suit une \textbf{architecture Lambda}. La couche batch traite l'historique
+complet et entraîne le modèle ; la couche de vitesse applique ce modèle au flux des mesures ; la couche de service
+expose les résultats. Les données sont organisées selon l'\textbf{architecture médaillon} (Bronze, Silver, Gold) dans des
+tables Delta Lake stockées sur MinIO, avec Apache Spark 4.2 comme moteur de calcul unique pour le batch, l'apprentissage
+et le flux. L'ensemble tourne sur un seul poste grâce à Docker Compose (18 services).
+
+\paragraph{Ingestion et nettoyage.} La couche \textbf{Bronze} conserve la donnée telle qu'elle a été téléchargée, après
+vérification des sommes SHA-256, avec des colonnes de lignage (date d'ingestion, fichier source, identifiant
+d'exécution) : 246\,934\,820 lignes, aucune ligne corrompue. La couche \textbf{Silver} nettoie sans rien inventer : elle ne
+retire que les 6 lignes inexploitables (CPU hors de 0 à 100\,\%), met à nul et signale par un indicateur les 297\,568
+valeurs de disque invalides, et calcule la continuité temporelle de chaque machine (écarts entre mesures, ruptures,
+segments) pour que les calculs sur des fenêtres de temps ne traversent jamais une coupure.
+
+\paragraph{Qualité des données.} Une porte qualité \textbf{Great Expectations}, fondée sur des contrats de données YAML,
+valide Silver avant toute utilisation : 44 règles, dont des règles critiques (identifiants et mesures non nuls, bornes
+physiques, unicité du couple machine-temps) qui arrêtent le pipeline en cas d'échec. Pour valider 247 millions de lignes
+sans saturer la mémoire, Spark calcule un profil exact des violations jour par jour, que Great Expectations vérifie.
+Résultat : aucun échec critique, un seul avertissement documenté.
+
+\paragraph{Couche Gold.} La couche \textbf{Gold} produit des agrégats de capacité (une ligne par machine et par heure, et
+un cube à sept niveaux de détail), chargés dans PostgreSQL et restitués dans Grafana et Superset, ainsi qu'une table de
+39 variables par mesure pour le modèle : valeurs retardées, moyennes, maxima et écarts types du CPU sur 1 à 30 minutes,
+mémoire, réseau, disque et caractéristiques de la machine. La cible indique si le CPU atteint 80\,\% dans les cinq
+minutes. Le découpage est temporel : jours 0 à 5 pour l'entraînement, jour 6 pour la validation, jour 7 pour le test.
+
+\paragraph{Apprentissage automatique.} Trois règles à seuil et plusieurs modèles Spark MLlib (régression logistique,
+forêt aléatoire, arbres de décision boostés) ont été comparés en deux tours d'entraînement, avec correction du
+déséquilibre des classes (3\,\% de surcharges) et suivi de chaque expérience dans \textbf{MLflow}. Le seuil de décision est
+choisi sur la validation ; le test n'est lu qu'une fois. Le meilleur modèle, des arbres boostés à 200 itérations, obtient
+sur le jour de test un score F1 de \textbf{0,793} et une PR-AUC de \textbf{0,877}, contre 0,708 et 0,535 pour la meilleure
+règle : il annonce 81\,\% des surcharges, contre 64\,\% pour la règle. Il est enregistré dans le registre MLflow sous
+l'alias \code{champion}. Un seuil d'exploitation de 0,938 divise par deux les fausses alertes (1,99 par machine-heure en
+validation) sans perte de F1.
+
+\paragraph{Temps réel.} La couche de vitesse rejoue le jour de test dans \textbf{Apache Kafka}, une mesure par message,
+ordonnée par machine. Un job \textbf{Spark Structured Streaming} lit le flux toutes les 10 secondes, ajoute à chaque machine
+ses 30 dernières minutes de mesures, calcule les variables avec le même code que la couche Gold, applique le modèle
+\code{champion} et publie les alertes dans PostgreSQL et dans Kafka. Sur 430\,502 mesures, les variables et les
+probabilités calculées en flux sont \textbf{identiques} à celles du batch, et la latence entre l'arrivée d'une mesure dans
+Kafka et son résultat est d'environ \textbf{7 secondes}.
+
+\paragraph{Industrialisation.} Un DAG \textbf{Apache Airflow} enchaîne les neuf étapes du batch, de l'ingestion à la
+promotion du modèle, avec arrêt automatique si la qualité échoue ; un run complet a été réalisé avec succès. Une
+intégration continue \textbf{GitHub Actions} vérifie chaque modification (contrôles statiques, 57 tests Spark, tests du
+DAG). Enfin, une application web (React et FastAPI) présente l'analyse interactive des données, le suivi du flux en
+direct et un simulateur du seuil d'alerte.
+
+\paragraph{Conclusion.} CloudOpt montre qu'une chaîne Big Data complète, traçable et contrôlée à chaque étape, peut
+transformer des centaines de millions de mesures brutes en une aide à la décision concrète : savoir où le parc est sous
+tension et être prévenu cinq minutes avant qu'une machine ne sature.
+
+\medskip
+\noindent\textbf{Mots-clés :} \emph{Big Data, Apache Spark, Delta Lake, architecture médaillon, architecture Lambda,
+qualité des données, Great Expectations, apprentissage automatique, MLflow, Kafka, streaming, Airflow, aide à la
+décision.}
+
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\paragraph{Context and problem.} In a datacenter, a machine whose processor saturates slows down every service it hosts,
+and once the overload is observed it is already too late to move the load. This project, carried out for the
+\emph{Processus décisionnel BigData} course, presents CloudOpt, a Big Data platform that turns the raw measurements of a
+datacenter into decision-ready information: capacity indicators and an overload forecast that can be used in real time.
+The data come from the \emph{Alibaba Cluster Trace 2018}: 4,034 production machines, one measurement every 10 seconds
+over 8 days, i.e. 247 million rows (CPU, memory, network, disk), plus a description of each machine.
+
+\paragraph{Architecture.} The platform follows a \textbf{Lambda architecture}. The batch layer processes the full history
+and trains the model; the speed layer applies this model to the stream of measurements; the serving layer exposes the
+results. Data are organised according to the \textbf{medallion architecture} (Bronze, Silver, Gold) in Delta Lake tables
+stored on MinIO, with Apache Spark 4.2 as the single compute engine for batch processing, machine learning and streaming.
+Everything runs on a single machine with Docker Compose (18 services).
+
+\paragraph{Ingestion and cleaning.} The \textbf{Bronze} layer keeps the data exactly as downloaded, after checking the
+SHA-256 checksums, with lineage columns (ingestion time, source file, run identifier): 246,934,820 rows, no corrupt row.
+The \textbf{Silver} layer cleans without inventing anything: it only removes the 6 unusable rows (CPU outside 0--100\,\%),
+sets the 297,568 invalid disk values to null and flags them, and computes the time continuity of each machine (gaps
+between measurements, breaks, segments) so that time-window computations never cross a gap.
+
+\paragraph{Data quality.} A \textbf{Great Expectations} quality gate, based on YAML data contracts, validates Silver before
+any use: 44 rules, including critical rules (non-null identifiers and measurements, physical bounds, unique
+machine-time pair) that stop the pipeline when they fail. To validate 247 million rows without exhausting memory, Spark
+computes an exact profile of rule violations day by day, which Great Expectations then checks. Result: no critical
+failure and a single documented warning.
+
+\paragraph{Gold layer.} The \textbf{Gold} layer produces capacity aggregates (one row per machine and hour, and a cube
+with seven levels of detail), loaded into PostgreSQL and displayed in Grafana and Superset, as well as a table of
+39 features per measurement for the model: lagged values, means, maxima and standard deviations of the CPU over 1 to 30
+minutes, memory, network, disk and machine attributes. The target tells whether the CPU reaches 80\,\% within the next
+five minutes. The split is temporal: days 0 to 5 for training, day 6 for validation, day 7 for testing.
+
+\paragraph{Machine learning.} Three threshold rules and several Spark MLlib models (logistic regression, random forest,
+gradient-boosted trees) were compared over two training rounds, with class-imbalance correction (3\,\% overloads) and
+every experiment tracked in \textbf{MLflow}. The decision threshold is chosen on validation; the test day is read only
+once. The best model, gradient-boosted trees with 200 iterations, reaches on the test day an F1 score of
+\textbf{0.793} and a PR-AUC of \textbf{0.877}, against 0.708 and 0.535 for the best rule: it announces 81\,\% of the
+overloads, against 64\,\% for the rule. It is registered in the MLflow model registry under the \code{champion} alias.
+An operating threshold of 0.938 halves the false alerts (1.99 per machine-hour on validation) with no loss of F1.
+
+\paragraph{Real time.} The speed layer replays the test day into \textbf{Apache Kafka}, one measurement per message,
+ordered by machine. A \textbf{Spark Structured Streaming} job reads the stream every 10 seconds, adds the last 30 minutes
+of measurements of each machine, computes the features with the same code as the Gold layer, applies the
+\code{champion} model and publishes alerts to PostgreSQL and Kafka. Over 430,502 measurements, the features and
+probabilities computed on the stream are \textbf{identical} to the batch ones, and the latency between a measurement
+arriving in Kafka and its result is about \textbf{7 seconds}.
+
+\paragraph{Industrialisation.} An \textbf{Apache Airflow} DAG chains the nine batch steps, from ingestion to model
+promotion, and stops automatically if the quality gate fails; a complete run succeeded. A \textbf{GitHub Actions}
+continuous integration checks every change (static checks, 57 Spark tests, DAG tests). Finally, a web application
+(React and FastAPI) provides interactive data analysis, live monitoring of the stream and an alert-threshold simulator.
+
+\paragraph{Conclusion.} CloudOpt shows that a complete Big Data pipeline, traceable and checked at every step, can turn
+hundreds of millions of raw measurements into concrete decision support: knowing where the fleet is under pressure and
+being warned five minutes before a machine saturates.
+
+\medskip
+\noindent\textbf{Keywords:} \emph{Big Data, Apache Spark, Delta Lake, medallion architecture, Lambda architecture, data
+quality, Great Expectations, machine learning, MLflow, Kafka, stream processing, Airflow, decision support.}
+
+% ================================================================== sommaire
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\lstlistoflistings
+
+% ================================================================== introduction
+\cleardoublepage
+\pagenumbering{arabic}
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+Les centres de données hébergent des milliers de machines partagées entre de nombreux services. Lorsqu'une machine
+atteint la saturation de son processeur, tous les services qu'elle héberge ralentissent ; quand la surcharge est
+constatée, il est déjà trop tard pour déplacer la charge. Les exploitants ont donc besoin, d'une part, d'une vision de
+la capacité de leur parc (où et quand les ressources sont sous tension) et, d'autre part, d'outils capables d'anticiper
+les surcharges pour agir avant qu'elles ne se produisent. C'est précisément le rôle d'un \emph{processus décisionnel} :
+transformer une donnée brute, massive et imparfaite en une information fiable, au bon moment, pour la bonne décision.
+
+\paragraph{Problématique.} Comment transformer des centaines de millions de mesures brutes, imparfaites et volumineuses,
+en informations fiables pour la décision : des indicateurs de capacité et une prévision des surcharges utilisable en
+temps réel ?
+
+\paragraph{Objectifs.} Le projet vise à :
+\begin{itemize}
+  \item ingérer et conserver la donnée brute de manière traçable ;
+  \item la nettoyer et la valider avec des règles de qualité explicites, capables de bloquer le pipeline ;
+  \item produire des agrégats analytiques et une table de variables pour l'apprentissage automatique ;
+  \item entraîner, comparer et évaluer rigoureusement des modèles de prédiction de surcharge à cinq minutes ;
+  \item appliquer le meilleur modèle en temps réel sur un flux de mesures et publier des alertes ;
+  \item orchestrer, tester et restituer l'ensemble dans des tableaux de bord et une application web.
+\end{itemize}
+
+\paragraph{Démarche.} Le travail a été mené par étapes successives, chacune validée avant la suivante par des rapports
+chiffrés et des tests automatisés : exploration des données, infrastructure, couches Bronze, Silver et Gold, contrôle
+de la qualité, visualisation, apprentissage automatique, temps réel, orchestration, intégration continue et application
+web. Chaque étape produit un rapport JSON (nombre de lignes, contrôles, durées) qui sert de preuve et de point de reprise.
+
+\paragraph{Organisation du rapport.} Le chapitre~\ref{ch:context} présente les données et l'architecture retenue
+(architecture Lambda, médaillon, Kafka). Les chapitres~\ref{ch:infra} à~\ref{ch:web} détaillent, dans l'ordre, chaque
+étape réalisée : objectif, mise en œuvre avec extraits de code, résultats et vérifications. Le chapitre~\ref{ch:issues}
+rassemble les difficultés rencontrées et leurs solutions. Une conclusion, la bibliographie et les annexes terminent le
+document.
+
+% ================================================================== chapitre 1
+\chapter{Contexte, données et architecture}\label{ch:context}
+Ce chapitre pose les bases du projet avant d'entrer dans le détail des étapes. Il présente d'abord le jeu de données
+utilisé, ses volumes et ses défauts, qui ont guidé toutes les règles de nettoyage. Il explique ensuite les trois
+principes d'architecture sur lesquels repose la plateforme : l'architecture Lambda, qui sépare le traitement de
+l'historique du traitement en temps réel ; l'architecture médaillon, qui organise le stockage en couches de qualité
+croissante ; et Apache Kafka, qui transporte le flux des mesures. Il se termine par la vue d'ensemble de CloudOpt et la
+justification des technologies retenues.
+
+\section{Le jeu de données}
+Le projet utilise l'\emph{Alibaba Cluster Trace v2018}~\cite{alibaba}, issu d'un centre de données de production et
+étudié notamment dans~\cite{guo2019}. Deux tables sont exploitées : \code{machine\_usage}, qui donne l'utilisation des
+ressources de chaque machine toutes les 10 secondes, et \code{machine\_meta}, qui décrit les machines. Les identifiants
+sont anonymisés (\code{m\_1455}) et les temps sont relatifs au début de la trace (de 0 à 691\,200 secondes, soit 8
+jours) : aucune donnée personnelle n'est présente.
+
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|L|}\hline
+\hrow \thead{Colonne} & \thead{Signification} \\\hline
+\code{machine\_id} & identifiant anonymisé de la machine \\\hline
+\code{time\_stamp} & secondes depuis le début de la trace \\\hline
+\code{cpu\_util\_percent} & utilisation du processeur, en \% \\\hline
+\code{mem\_util\_percent} & utilisation de la mémoire, en \% \\\hline
+\code{mem\_gps}, \code{mkpi} & bande passante mémoire, indicateur de cache (souvent absents) \\\hline
+\code{net\_in}, \code{net\_out} & trafic réseau entrant et sortant, normalisé \\\hline
+\code{disk\_io\_percent} & utilisation du disque, en \% (valeurs invalides $-1$ et 101) \\\hline
+\end{tabularx}
+\caption{Colonnes de la table \code{machine\_usage}}
+\end{table}
+
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|r|L|}\hline
+\hrow \thead{Table} & \thead{Lignes} & \thead{Contenu} \\\hline
+\code{machine\_usage} & 246\,934\,820 & une mesure par machine toutes les 10 secondes (9 Go de CSV) \\\hline
+\code{machine\_meta} & 17\,592 & domaines de panne, nombre de cœurs, mémoire, statut (4\,034 machines) \\\hline
+\end{tabularx}
+\caption{Tables sources utilisées}
+\end{table}
+
+L'exploration (notebooks 01 à 05) a mis en évidence plusieurs anomalies : quelques mesures de CPU hors de 0 à 100\,\%,
+des valeurs de disque invalides ($-1$, 101), des métriques \code{mem\_gps} et \code{mkpi} absentes en grande partie sur
+les jours 6 et 7, des intervalles irréguliers entre mesures (trous dans les séries) et des événements de statut
+postérieurs à la fin de la trace. Ces constats ont fixé les règles des étapes suivantes.
+
+Ce jeu de données convient particulièrement au projet pour trois raisons. Il est \emph{réel} : les mesures proviennent
+d'un centre de production où cohabitent des services en ligne et des traitements par lots, avec de vraies surcharges.
+Il est \emph{volumineux} : près de 250 millions de lignes, ce qui impose un traitement distribué et justifie Spark. Il
+est \emph{imparfait} : valeurs invalides, trous et métriques manquantes obligent à mettre en place un vrai nettoyage et
+un vrai contrôle de la qualité, comme dans une situation d'entreprise. Enfin, la fréquence de 10 secondes rend possible
+une prévision à court terme, cinq minutes à l'avance, et une simulation réaliste du temps réel.
+
+\section{L'architecture Lambda}
+L'architecture Lambda, proposée par Nathan Marz~\cite{marz}, répond à un besoin double : des résultats \emph{exacts}
+calculés sur tout l'historique, et des résultats \emph{immédiats} sur les données qui arrivent. Elle se compose de trois
+couches :
+\begin{itemize}
+  \item la \textbf{couche batch} conserve toutes les données brutes, immuables, et recalcule périodiquement des vues
+        complètes et exactes (ici : Bronze, Silver, Gold et l'entraînement du modèle, orchestrés par Airflow) ;
+  \item la \textbf{couche de vitesse} (\emph{speed layer}) traite les nouvelles données au fil de l'eau, avec une faible
+        latence, pour combler le délai entre deux calculs batch (ici : Kafka et Spark Structured Streaming) ;
+  \item la \textbf{couche de service} (\emph{serving layer}) expose les résultats des deux couches aux utilisateurs (ici :
+        PostgreSQL, Grafana, Superset et l'application web).
+\end{itemize}
+La principale critique de Lambda est la duplication de la logique entre batch et flux, source d'écarts. Notre
+implémentation l'évite : la couche de vitesse appelle \emph{la même fonction Spark} que la couche batch pour calculer
+les variables, et charge \emph{le même modèle} depuis MLflow. Nous l'avons vérifié : les variables et les probabilités
+calculées en flux sont identiques à celles du batch (chapitre~\ref{ch:stream}). Une architecture Kappa, où tout passe par
+le flux, aurait été possible ; Lambda reste plus naturelle ici car l'entraînement exige de relire tout l'historique.
+
+Concrètement, dans CloudOpt, les deux couches se rejoignent ainsi : la couche batch transforme, à chaque exécution du DAG
+Airflow, la trace complète en tables Gold et en modèle entraîné ; ce modèle est publié dans le registre MLflow. La
+couche de vitesse, qui tourne en continu, charge ce modèle publié et l'applique à chaque nouvelle mesure reçue de Kafka.
+La couche de service réunit enfin les vues de capacité issues du batch (schéma \code{gold} de PostgreSQL) et les
+prédictions issues du flux (schéma \code{live}), et les présente dans les mêmes tableaux de bord. Quand un nouveau modèle
+est promu par la couche batch, la couche de vitesse l'utilise au redémarrage suivant, sans autre modification.
+
+\section{L'architecture médaillon et le lakehouse}
+Le stockage suit le découpage médaillon~\cite{medallion} : \textbf{Bronze} conserve la donnée telle qu'elle est arrivée,
+\textbf{Silver} la donnée nettoyée et validée, \textbf{Gold} la donnée métier, agrégée ou prête pour le modèle. Chaque
+couche n'est construite qu'à partir de la précédente, et chaque passage est contrôlé. Les couches sont des tables
+\textbf{Delta Lake}~\cite{delta} : des fichiers Parquet accompagnés d'un journal de transactions, stockés dans MinIO
+(stockage objet compatible S3). Delta apporte les transactions ACID (une écriture interrompue n'est jamais visible à
+moitié), l'historique des versions et la relecture d'une version passée (\emph{time travel}), ce qui garantit la
+reproductibilité de chaque étape.
+
+L'intérêt de ce découpage est de séparer les responsabilités. Bronze répond à la question \og{}qu'avons-nous reçu
+exactement ?\fg{} et permet de tout reconstruire sans retélécharger la source. Silver répond à \og{}quelles données sont
+fiables ?\fg{} : c'est la seule couche où les règles de nettoyage s'appliquent, et elle est validée avant d'être utilisée.
+Gold répond à \og{}de quoi la décision a-t-elle besoin ?\fg{} : des agrégats prêts pour les tableaux de bord et des
+variables prêtes pour le modèle. En cas d'erreur, on sait donc dans quelle couche chercher, et on reconstruit uniquement
+cette couche et les suivantes.
+
+\section{Apache Kafka}
+Apache Kafka~\cite{kafka} est une plateforme de diffusion d'événements. Elle ne calcule rien : elle \emph{transporte} et
+\emph{conserve} des messages entre ceux qui les produisent et ceux qui les traitent. Ses notions essentielles sont :
+\begin{itemize}
+  \item le \textbf{topic}, un flux nommé de messages (ici \code{cloudopt.machine-usage} pour les mesures et
+        \code{cloudopt.overload-alerts} pour les alertes) ;
+  \item la \textbf{partition} : un topic est découpé en partitions ordonnées (3 ici) ; les messages d'une même clé vont
+        toujours dans la même partition, ce qui garantit leur ordre. La clé choisie est \code{machine\_id} : les mesures
+        d'une machine restent dans l'ordre chronologique ;
+  \item l'\textbf{offset}, la position d'un message dans sa partition ; le consommateur mémorise l'offset atteint pour
+        reprendre exactement là où il s'était arrêté ;
+  \item le \textbf{producteur} écrit dans un topic (ici le rejeu de la trace) et le \textbf{consommateur} le lit (ici le
+        job Spark Structured Streaming) ;
+  \item la \textbf{rétention} : les messages restent sur disque après lecture, ce qui permet de relire le flux ou
+        d'absorber un pic quand le consommateur prend du retard.
+\end{itemize}
+Kafka \emph{découple} ainsi la production et le traitement : les machines continuent d'émettre même si le traitement
+ralentit ou redémarre, et d'autres consommateurs (alerte par e-mail, archivage) peuvent se brancher sur le même flux.
+Dans ce projet, Kafka fonctionne en mode KRaft (sans ZooKeeper), avec un seul nœud.
+
+Chaque message du topic \code{cloudopt.machine-usage} représente une mesure d'une machine. Sa clé est l'identifiant de
+la machine et sa valeur un document JSON reprenant les colonnes de la mesure (extrait) :
+
+\begin{lstlisting}[language={},caption={Exemple de message publié dans \code{cloudopt.machine-usage}}]
+key   = "m_1455"
+value = {"machine_id": "m_1455", "event_time_s": 604810, "trace_day": 7,
+         "cpu_util_percent": 83, "mem_util_percent": 91, "mem_gps": null, "mkpi": null,
+         "net_in": 41.2, "net_out": 37.9, "disk_io_percent": 5.0, ...}
+\end{lstlisting}
+
+Les deux topics sont créés avec 3 partitions. Le topic des alertes reçoit un message par alerte ouverte : machine,
+heure de la mesure, CPU et mémoire, probabilité prédite, seuil et version du modèle. Une application tierce (envoi de notification,
+ticket d'incident) pourrait s'y abonner sans toucher au reste de la plateforme.
+
+\section{Architecture générale de CloudOpt}
+La figure~\ref{fig:archi} assemble ces éléments. La ligne du haut est la couche batch : la trace est ingérée en Bronze,
+nettoyée en Silver, contrôlée, agrégée en Gold, puis sert à entraîner le modèle et à alimenter PostgreSQL. La ligne du
+bas est la couche de vitesse : les mesures passent par Kafka, sont traitées par Spark Structured Streaming avec le modèle
+champion, et les résultats sont écrits dans PostgreSQL et republiés dans Kafka. Les deux lignes se rejoignent dans la
+couche de service (Grafana, Superset, application web). La flèche en pointillés montre le seul lien entre les deux
+couches : le modèle entraîné par le batch et chargé par le flux.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=#1, fill=#1!10, rounded corners=3pt, minimum height=1.1cm, text width=2.1cm,
+              align=center, font=\sffamily\scriptsize},
+  box/.default=emsigreen,
+  arr/.style={-{Stealth[length=2mm]}, thick, color=emsigrey}]
+  \node[box=emsigrey]   (raw)    at (0,0)     {\textbf{Trace Alibaba}\\CSV 2018};
+  \node[box=brown]      (bronze) at (2.7,0)   {\textbf{Bronze}\\Delta brut};
+  \node[box=gray]       (silver) at (5.4,0)   {\textbf{Silver}\\nettoyé, typé};
+  \node[box=emsiorange] (qual)   at (8.1,0)   {\textbf{Qualité}\\Great Expectations};
+  \node[box=emsigreen]  (gold)   at (10.8,0)  {\textbf{Gold}\\agrégats, features};
+  \node[box=emsidark]   (ml)     at (13.5,0)  {\textbf{MLlib + MLflow}\\modèle champion};
+  \node[box=emsidark]   (pg)     at (10.8,-2) {\textbf{PostgreSQL}\\schéma gold};
+  \node[box=emsigrey]   (rep)    at (0,-4.2)    {\textbf{Machines}\\rejeu de la trace};
+  \node[box=emsigrey]   (kafka)  at (2.7,-4.2)  {\textbf{Kafka}\\machine-usage};
+  \node[box=emsigreen]  (spark)  at (5.4,-4.2)  {\textbf{Spark Streaming}\\features + modèle};
+  \node[box=emsidark]   (live)   at (8.1,-4.2)  {\textbf{PostgreSQL}\\schéma live};
+  \node[box=emsigreen]  (viz)    at (10.8,-4.2) {\textbf{Grafana, Superset}\\application web};
+  \node[box=emsigrey]   (alert)  at (13.5,-4.2) {\textbf{Kafka}\\overload-alerts};
+  \draw[arr] (raw) -- (bronze); \draw[arr] (bronze) -- (silver); \draw[arr] (silver) -- (qual);
+  \draw[arr] (qual) -- (gold); \draw[arr] (gold) -- (ml); \draw[arr] (gold) -- (pg); \draw[arr] (pg) -- (viz);
+  \draw[arr] (rep) -- (kafka); \draw[arr] (kafka) -- (spark); \draw[arr] (spark) -- (live); \draw[arr] (live) -- (viz);
+  \draw[arr] (spark.south) -- ++(0,-0.45) -| (alert.south);
+  \draw[arr, dashed, color=emsidark] (ml.south) -- ++(0,-2.6) -| node[pos=0.25, above, font=\sffamily\tiny]{modèle champion chargé depuis MLflow} (spark.north);
+  \begin{scope}[on background layer]
+    \node[draw=emsigreen!60, dashed, rounded corners, fit=(raw)(ml)(pg), inner sep=8pt] (b) {};
+    \node[anchor=south west, font=\sffamily\scriptsize\bfseries, color=emsidark] at (b.north west) {Couche batch, orchestrée par Airflow};
+    \node[draw=emsiorange!60, dashed, rounded corners, fit=(rep)(alert), inner sep=8pt, yshift=-3pt, minimum height=1.9cm] (t) {};
+    \node[anchor=north west, font=\sffamily\scriptsize\bfseries, color=emsidark] at (t.south west) {Couche de vitesse (temps réel) et couche de service};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Architecture Lambda de CloudOpt}\label{fig:archi}
+\end{figure}
+
+\section{Choix technologiques}
+Les outils ont été choisis avec un critère principal : utiliser le même moteur et le même code à chaque étape, pour
+limiter les écarts et la maintenance. Tous sont open source, standards dans l'industrie et peuvent fonctionner sur un
+seul poste grâce à Docker, tout en restant capables de passer à un vrai cluster sans réécriture.
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|l|L|}\hline
+\hrow \thead{Domaine} & \thead{Outil} & \thead{Raison du choix} \\\hline
+Calcul distribué & Apache Spark 4.2~\cite{spark} & même moteur pour le batch, l'apprentissage et le flux \\\hline
+Stockage & Delta Lake 4.5 sur MinIO & transactions ACID, historique des versions, format ouvert sur S3 \\\hline
+Qualité & Great Expectations 1.25~\cite{gx} & règles déclaratives, rapports lisibles (Data Docs) \\\hline
+Apprentissage & Spark MLlib, MLflow 3.18~\cite{mlflow} & entraînement distribué, suivi des expériences, registre \\\hline
+Flux & Apache Kafka 4.4~\cite{kafka} & transport durable et ordonné des événements \\\hline
+Orchestration & Apache Airflow 3.4~\cite{airflow} & enchaînement, reprises et suivi des traitements \\\hline
+Restitution & Grafana, Superset, React & supervision, analyse, application dédiée \\\hline
+Infrastructure & Docker Compose & 18 services reproductibles sur un seul poste \\\hline
+\end{tabularx}
+\caption{Technologies retenues et raisons du choix}
+\end{table}
+
+% ================================================================== chapitre 2
+\chapter{Mise en place de l'infrastructure}\label{ch:infra}
+\section{Objectif}
+Avant de traiter la moindre donnée, il faut un environnement fiable dans lequel tous les membres de l'équipe exécutent
+exactement les mêmes versions des mêmes outils. L'objectif de cette étape est de disposer, sur un seul ordinateur, d'une
+plateforme complète et reproductible qui reproduit l'organisation d'un environnement d'entreprise : un stockage objet
+pour le lac de données, une base relationnelle pour les résultats, un moteur Spark, un serveur de suivi des modèles, un
+système de flux, un orchestrateur et des outils de visualisation.
+
+Les critères de réussite fixés étaient les suivants :
+\begin{itemize}
+  \item toute la plateforme démarre avec une seule commande, à partir de fichiers versionnés dans le dépôt ;
+  \item les versions de chaque composant sont épinglées, pour que le résultat ne dépende pas de la date d'installation ;
+  \item un même environnement Spark sert au notebook, aux tâches planifiées et au temps réel ;
+  \item aucun mot de passe n'est écrit dans le code ni dans le dépôt ;
+  \item la plateforme tient dans la mémoire d'un ordinateur portable, en ne lançant que les services utiles.
+\end{itemize}
+
+\section{Mise en œuvre}
+La plateforme est décrite dans un unique fichier \code{docker-compose.yml} de 18 services. Pour ne pas lancer
+inutilement les services gourmands, ils sont répartis en \emph{profils} :
+
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|L|L|}\hline
+\hrow \thead{Profil} & \thead{Services} & \thead{Usage} \\\hline
+cœur & MinIO, PostgreSQL, MLflow, JupyterLab avec Spark & toujours lancé \\\hline
+\code{batch} & Spark master et worker, Airflow & orchestration des traitements \\\hline
+\code{stream} & Kafka, Kafka Connect, Kafka UI & démonstration temps réel \\\hline
+\code{viz} & Grafana, Superset, application web & restitution \\\hline
+\end{tabularx}
+\caption{Profils Docker Compose}
+\end{table}
+
+Une image Spark unique est construite à partir d'un \code{Dockerfile} : Java 21, PySpark 4.2, et les bibliothèques Java
+nécessaires (Delta Lake, connecteur S3A pour MinIO, pilote JDBC PostgreSQL, connecteur Kafka), résolues à la
+construction sans doublon. Cette image est partagée par le notebook, les tâches Airflow et le job de streaming : un seul
+environnement d'exécution, donc aucun écart de versions. La configuration Spark active Delta et redirige \code{s3a://}
+vers MinIO :
+
+\begin{lstlisting}[language={},caption={Configuration Spark : Delta Lake et accès à MinIO (\code{spark-defaults.conf})}]
+spark.sql.extensions                         io.delta.sql.DeltaSparkSessionExtension
+spark.sql.catalog.spark_catalog              org.apache.spark.sql.delta.catalog.DeltaCatalog
+spark.hadoop.fs.s3a.endpoint                 http://minio:9000
+spark.hadoop.fs.s3a.path.style.access        true
+spark.hadoop.fs.s3a.impl                     org.apache.hadoop.fs.s3a.S3AFileSystem
+\end{lstlisting}
+
+PostgreSQL dispose d'une base et d'un compte par service (Airflow, MLflow, Superset, CloudOpt). Les mots de passe sont
+lus dans un fichier \code{.env} jamais versionné.
+
+\section{Vérification}
+Trois vérifications ont été faites avant de passer aux données. D'abord, un script de test écrit une petite table
+Delta dans MinIO puis la relit, ce qui valide en une fois Spark, le connecteur S3A, Delta Lake et les droits d'accès au
+stockage. Ensuite, un script interroge chaque interface (MinIO, MLflow, JupyterLab, Airflow, Grafana, Superset, Kafka UI)
+et vérifie qu'elle répond. Enfin, l'intégration continue valide la configuration Docker Compose à chaque modification
+(chapitre~\ref{ch:ci}). Les versions de chaque composant sont listées en annexe~\ref{an:versions}.
+
+% ================================================================== chapitre 3
+\chapter{Ingestion de la donnée brute (Bronze)}\label{ch:bronze}
+\section{Objectif}
+La couche Bronze est la première couche du lac de données. Son rôle est de conserver la donnée source \emph{telle
+qu'elle a été reçue}, sans aucune perte ni correction, et d'y ajouter de quoi retrouver l'origine de chaque ligne.
+Bronze devient ainsi la \og{}source de vérité\fg{} du projet : si une règle de nettoyage change ou si une erreur est
+découverte plus tard, Silver peut être reconstruit depuis Bronze sans retélécharger les 9 Go de la source, et on peut
+toujours comparer une donnée nettoyée à la donnée d'origine.
+
+Les critères de réussite de cette étape étaient :
+\begin{itemize}
+  \item n'utiliser que des archives dont l'intégrité est prouvée (somme de contrôle officielle) ;
+  \item ne perdre aucune ligne, même mal formée : une ligne illisible est conservée et comptée, pas ignorée ;
+  \item ne modifier aucune valeur, les corrections étant réservées à Silver ;
+  \item pour chaque ligne, savoir de quel fichier elle vient, quand et par quelle exécution elle a été chargée ;
+  \item produire un rapport chiffré qui prouve le résultat.
+\end{itemize}
+
+\section{Téléchargement vérifié}
+Le script \code{download\_alibaba\_trace.py} télécharge les archives depuis l'adresse officielle d'Alibaba, reprend un
+téléchargement interrompu, puis vérifie la somme SHA-256 de chaque archive face à celle publiée. Une archive corrompue
+est écartée et le script s'arrête. Les sommes vérifiées sont enregistrées et reprises dans le rapport d'ingestion.
+Cette précaution évite un problème difficile à diagnostiquer : un téléchargement tronqué donne un fichier qui se lit
+sans erreur, mais auquel il manque des lignes, ce qui fausserait tous les résultats en aval.
+
+\section{Lecture et lignage}
+Les CSV n'ont pas d'en-tête : ils sont lus avec le schéma officiel du trace, en mode \code{PERMISSIVE}. Dans ce mode,
+une ligne qui ne respecte pas le schéma n'arrête pas la lecture : elle est conservée telle quelle dans une colonne
+\code{\_corrupt\_record}. Quatre colonnes de lignage sont ensuite ajoutées, sans modifier les lignes :
+\code{\_ingested\_at} (date du chargement), \code{\_source} (nom de la table source), \code{\_source\_file} (chemin
+exact du fichier lu, fourni par la colonne cachée \code{\_metadata} de Spark) et \code{\_ingest\_run\_id} (identifiant
+unique de l'exécution). Grâce à elles, une valeur surprenante repérée dans un tableau de bord peut être suivie jusqu'au
+fichier et au chargement dont elle provient.
+
+\begin{lstlisting}[language=Python,caption={Lecture des CSV et ajout des colonnes de lignage (\code{src/cloudopt/bronze.py})}]
+spark.read.schema(with_corrupt_record_column(schema))
+    .option("header", "false")
+    .option("mode", "PERMISSIVE")
+    .option("columnNameOfCorruptRecord", "_corrupt_record")
+    .csv(path)
+
+def add_ingestion_metadata(df, table, run_id, ingested_at):
+    """Append the Bronze lineage columns. The rows themselves are not changed."""
+    return (
+        df.withColumn("_ingested_at", F.lit(ingested_at).cast(TimestampType()))
+        .withColumn("_source", F.lit(table.source))
+        .withColumn("_source_file", F.col("_metadata.file_path"))
+        .withColumn("_ingest_run_id", F.lit(run_id))
+    )
+\end{lstlisting}
+
+\section{Écriture en Delta}
+La table est écrite en Delta dans le bucket \code{cloudopt-bronze}. L'identifiant d'exécution est noté dans le commit
+Delta (\code{userMetadata}) : on sait, pour chaque version de la table, quel run l'a produite. Une réécriture conserve
+les versions précédentes, que l'on peut relire. L'écriture est transactionnelle : si le chargement est interrompu,
+aucune lecture ne voit une table à moitié écrite, et la version précédente reste intacte.
+
+\begin{lstlisting}[language=SQL,caption={Historique et relecture d'une version passée d'une table Delta}]
+DESCRIBE HISTORY delta.`s3a://cloudopt-bronze/machine_usage`;
+SELECT count(*) FROM delta.`s3a://cloudopt-bronze/machine_usage` VERSION AS OF 0;
+\end{lstlisting}
+
+\section{Résultats et vérification}
+Après l'écriture, la table n'est pas jugée sur ce que le script a cru écrire : elle est relue depuis Delta pour
+produire le rapport \code{reports/validation/02\_bronze\_ingestion.json} (nombre de lignes, lignes corrompues,
+identifiants absents, version écrite, sommes de contrôle). Le nombre de lignes relues correspond exactement au nombre
+de lignes des fichiers sources, et aucune ligne n'a été jugée mal formée : la trace est bien formée sur le plan
+syntaxique, et ses défauts portent sur les valeurs, qui seront traitées en Silver.
+
+\begin{table}[H]\centering
+\begin{tabular}{|l|r|r|r|r|}\hline
+\hrow \thead{Table} & \thead{Lignes} & \thead{Corrompues} & \thead{\code{machine\_id} nul} & \thead{Version} \\\hline
+\code{machine\_usage} & 246\,934\,820 & 0 & 0 & 0 \\\hline
+\code{machine\_meta} & 17\,592 & 0 & 0 & 0 \\\hline
+\end{tabular}
+\caption{Résultat de l'ingestion Bronze}
+\end{table}
+
+% ================================================================== chapitre 4
+\chapter{Nettoyage des données (Silver)}\label{ch:silver}
+\section{Objectif}
+La couche Silver transforme la donnée brute en donnée fiable : propre, correctement typée et documentée. C'est la seule
+couche où des règles de nettoyage s'appliquent, et toutes les couches suivantes s'appuient sur elle ; une erreur à ce
+niveau se propagerait donc aux tableaux de bord comme au modèle.
+
+Le principe retenu est de \textbf{ne supprimer que l'inexploitable} et de \textbf{signaler plutôt que corriger}. Une
+ligne n'est retirée que si elle ne peut servir à rien. Une valeur douteuse n'est jamais remplacée par une valeur
+inventée (moyenne, valeur précédente) : elle est mise à nul et accompagnée d'un indicateur qui garde la trace du
+problème. L'éventuelle imputation est laissée au modèle, qui l'apprend sur les données d'entraînement uniquement, pour ne
+pas faire fuir d'information du futur vers le passé.
+
+Les objectifs précis de l'étape étaient :
+\begin{itemize}
+  \item retirer les lignes inutilisables, en comptant chaque retrait par règle ;
+  \item neutraliser les valeurs invalides sans fausser les moyennes et sans perdre l'information ;
+  \item calculer la qualité temporelle des séries (régularité, ruptures) dont dépendent les fenêtres de Gold ;
+  \item réduire la table des machines à une ligne par machine ;
+  \item prouver que le nombre de lignes est exactement celui attendu.
+\end{itemize}
+
+\section{Ce que fait exactement le nettoyage}
+Le script lit une version figée de Bronze (pour qu'une nouvelle ingestion en cours ne change pas le résultat), puis
+applique les opérations suivantes à \code{machine\_usage}.
+
+\subsection{Conversion du temps et jour de trace}
+L'horodatage flottant devient un entier \code{event\_time\_s} (secondes), et le jour de trace est calculé :
+$\text{trace\_day} = \lfloor \text{event\_time\_s} / 86\,400 \rfloor$, de 0 à 7. La table Silver est partitionnée
+par jour, ce qui permet de ne lire qu'un jour lorsque c'est utile : la validation lit le jour 6, le test le jour 7,
+et le rejeu temps réel une portion du jour 7, sans parcourir les 247 millions de lignes. Le temps entier en secondes est
+aussi la clé de tri de toutes les séries temporelles.
+
+\subsection{Retrait des lignes inexploitables}
+Une ligne n'est retirée que si elle ne peut servir à rien : sans machine, sans horodatage, ou avec un CPU ou une mémoire
+absents ou hors de l'intervalle physique 0 à 100\,\%. Chaque règle est comptée séparément, dans l'ordre, pour que le
+rapport explique chaque ligne retirée. Le résultat montre que la trace est de bonne qualité sur ces points : seules 6
+lignes, dont le CPU sort de l'intervalle physique, sont retirées.
+
+\begin{table}[H]\centering
+\begin{tabular}{|l|l|r|}\hline
+\hrow \thead{Règle} & \thead{Condition de retrait} & \thead{Lignes retirées} \\\hline
+\code{null\_machine\_id} & identifiant absent & 0 \\\hline
+\code{null\_time\_stamp} & horodatage absent & 0 \\\hline
+\code{cpu\_outside\_0\_100\_or\_null} & CPU absent ou hors de 0-100 & 6 \\\hline
+\code{mem\_outside\_0\_100\_or\_null} & mémoire absente ou hors de 0-100 & 0 \\\hline
+\multicolumn{2}{|r|}{\textbf{Total}} & \textbf{6} \\\hline
+\end{tabular}
+\caption{Lignes retirées par règle (sur 246\,934\,820)}
+\end{table}
+
+\subsection{Valeurs invalides signalées, jamais inventées}
+\begin{itemize}
+  \item Disque : 297\,568 valeurs hors de 0-100 (en pratique $-1$ et 101, des codes d'erreur du capteur) passent à nul,
+        et la colonne \code{disk\_io\_was\_invalid} vaut vrai. La moyenne du disque n'est donc pas faussée par ces codes.
+  \item \code{mem\_gps} et \code{mkpi} : leurs absences sont signalées par \code{mem\_gps\_is\_missing} et
+        \code{mkpi\_is\_missing}, sans imputation.
+\end{itemize}
+Ce choix a un effet concret : si l'on avait remplacé $-1$ par 0, la moyenne d'utilisation du disque aurait été
+sous-estimée ; si l'on avait supprimé ces lignes, on aurait perdu 297\,568 mesures de CPU et de mémoire parfaitement
+valides. Avec un nul et un indicateur, les agrégats ignorent la valeur invalide, et le modèle peut utiliser
+l'indicateur comme une information (un capteur défaillant peut accompagner une machine en difficulté).
+
+\subsection{Qualité temporelle et segments de continuité}
+Les mesures doivent arriver toutes les 10 secondes, mais la trace contient des trous. Pour chaque machine, triée par
+temps, on calcule l'écart avec la mesure précédente. Un écart de 10 s est un intervalle régulier ; un écart de plus de
+30 s (ou un écart nul ou négatif) est une \emph{rupture de continuité}. La somme cumulée des ruptures donne un numéro de
+\textbf{segment de continuité} : toutes les fenêtres glissantes de la couche Gold sont calculées à l'intérieur d'un
+segment, pour ne jamais mélanger des mesures séparées par une coupure.
+
+Par exemple, si une machine envoie des mesures à 100, 110 et 120 s puis à 400 s, l'écart de 280 s marque une rupture :
+les trois premières mesures forment le segment 1 et la mesure de 400 s ouvre le segment 2. Sans cette précaution, la
+\og{}moyenne des 5 dernières minutes\fg{} calculée à 400 s utiliserait des mesures d'avant la coupure et donnerait une
+image fausse de l'état de la machine. Le seuil de 30 s tolère une ou deux mesures manquantes, fréquentes et sans
+conséquence.
+
+\begin{lstlisting}[language=Python,caption={Nettoyage de \code{machine\_usage} et colonnes de continuité (\code{src/cloudopt/silver.py}, extrait simplifié)}]
+invalid_disk = (F.col("disk_io_percent") < 0) | (F.col("disk_io_percent") > 100)
+machine_time_window = Window.partitionBy("machine_id").orderBy("event_time_s")
+cumulative_window = machine_time_window.rowsBetween(Window.unboundedPreceding, 0)
+(usage
+    .withColumn("event_time_s", F.col("time_stamp").cast("long"))
+    .filter(F.col("machine_id").isNotNull())
+    .filter(F.col("event_time_s").isNotNull())
+    .filter(F.col("cpu_util_percent").between(0, 100))
+    .filter(F.col("mem_util_percent").between(0, 100))
+    .withColumn("disk_io_was_invalid", invalid_disk)
+    .withColumn("disk_io_percent",
+                F.when(invalid_disk, F.lit(None).cast("double")).otherwise(F.col("disk_io_percent")))
+    .withColumn("mem_gps_is_missing", F.col("mem_gps").isNull())
+    .withColumn("trace_day", F.floor(F.col("event_time_s") / 86400).cast("int"))
+    .withColumn("gap_seconds", F.col("event_time_s") - F.lag("event_time_s").over(machine_time_window))
+    .withColumn("is_regular_interval", F.col("gap_seconds").isNull() | (F.col("gap_seconds") == 10))
+    .withColumn("continuity_break", F.col("gap_seconds").isNull()
+                | (F.col("gap_seconds") > 30) | (F.col("gap_seconds") <= 0))
+    .withColumn("continuity_segment_id",
+                F.sum(F.col("continuity_break").cast("long")).over(cumulative_window)))
+\end{lstlisting}
+
+\subsection{La table des machines}
+\code{machine\_meta} contient plusieurs événements par machine (17\,592 lignes pour 4\,034 machines) : elle est réduite
+à une ligne par machine, avec ses domaines de panne, ses ressources, son dernier statut, la première et la dernière
+date d'observation et le nombre d'événements. Un domaine de panne secondaire absent devient \code{unknown}. Cette
+table sert ensuite deux usages : enrichir les variables du modèle avec les caractéristiques de la machine (nombre de
+cœurs, mémoire), et regrouper les indicateurs de capacité par domaine de panne dans les tableaux de bord.
+
+\section{Traitement par lots et contrôle}
+Les fenêtres temporelles sont calculées par machine. Le traitement est donc découpé en 8 lots de machines (selon un
+hachage de \code{machine\_id}) pour tenir dans la mémoire disponible ; chaque machine tombe dans exactement un lot, et
+un test vérifie que le résultat par lots est identique à un passage unique. En fin de traitement, le script vérifie que
+\emph{lignes Bronze $-$ lignes retirées $=$ lignes Silver} (246\,934\,820 $-$ 6 $=$ 246\,934\,814) et s'arrête sinon.
+Le rapport \code{03\_silver\_build.json} conserve ces comptes, le détail par règle, la version de Bronze lue et la durée
+de chaque lot (environ 5 minutes au total). Cette égalité garantit qu'aucune ligne n'a été perdue ou dupliquée par le
+traitement par lots.
+
+% ================================================================== chapitre 5
+\chapter{Contrôle de la qualité avec Great Expectations}\label{ch:quality}
+\section{Objectif}
+Le nettoyage applique des règles, mais rien ne prouve encore que le résultat les respecte : une erreur de code, une
+nouvelle livraison de données ou une modification d'une règle pourrait laisser passer des valeurs invalides. L'objectif
+de cette étape est de mettre en place une \textbf{porte qualité} : une validation automatique de Silver, fondée sur des
+règles explicites et versionnées, qui empêche la construction de Gold, et donc l'entraînement et les tableaux de bord,
+sur une donnée invalide.
+
+Les exigences étaient les suivantes :
+\begin{itemize}
+  \item écrire les règles une seule fois, dans un contrat de données lisible, partagé par le code, les tests et la
+        validation ;
+  \item distinguer les règles bloquantes des simples avertissements, pour ne pas arrêter le pipeline sur une
+        particularité connue et documentée des données ;
+  \item contrôler \emph{toutes} les lignes, et pas seulement un échantillon ;
+  \item produire des rapports lisibles par un non-développeur, qui servent de preuve ;
+  \item ne jamais modifier les données : la validation est en lecture seule.
+\end{itemize}
+
+\section{Contrats de données}
+Chaque table Silver est décrite par un \emph{contrat} YAML : colonnes, types, nullabilité, bornes, valeurs permises,
+clé primaire et règles métier. Le contrat est la référence commune au code, aux tests et à la validation : modifier
+une borne dans le contrat modifie automatiquement les règles générées, et l'intégration continue vérifie que le schéma
+de la table construite correspond au contrat.
+
+\begin{lstlisting}[language={},caption={Extrait du contrat \code{contracts/silver\_machine\_usage.yaml}}]
+primary_key: [machine_id, event_time_s]
+columns:
+  machine_id: {type: string, nullable: false}
+  cpu_util_percent: {type: long, nullable: false, minimum: 0, maximum: 100}
+  disk_io_percent: {type: double, nullable: true, minimum: 0, maximum: 100}
+  trace_day: {type: integer, nullable: false, allowed: [0, 1, 2, 3, 4, 5, 6, 7]}
+rules:
+  - disk_io_was_invalid implique disk_io_percent NULL
+  - is_regular_interval est vrai pour le premier point ou lorsque gap_seconds vaut 10
+\end{lstlisting}
+
+\section{Deux niveaux de règles}
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|L|L|}\hline
+\hrow \thead{Niveau} & \thead{Règles} & \thead{Effet d'un échec} \\\hline
+Critique & colonnes égales au contrat ; identifiant, temps, CPU et mémoire non nuls ; CPU, mémoire et disque entre 0 et
+100 ; temps dans la trace ; couple (machine, temps) unique & le script sort avec le code 1 : Gold n'est pas construit,
+le DAG Airflow s'arrête \\\hline
+Avertissement & règles générées automatiquement depuis le contrat (nullabilité, bornes, valeurs permises) & signalé dans
+le rapport et les Data Docs, sans bloquer \\\hline
+\end{tabularx}
+\caption{Niveaux des règles de qualité}
+\end{table}
+
+\section{Valider 247 millions de lignes : le profil de violations}
+Faire passer les 247 millions de lignes dans Great Expectations matérialise les données en mémoire et a arrêté la JVM.
+Nous avons donc séparé le \emph{calcul} de la \emph{validation} : Spark compte, jour par jour et pour chaque règle, le
+nombre de lignes qui l'enfreignent, ainsi que les clés en double. Ce \og{}profil\fg{} ne contient qu'une ligne par jour
+mais il est \emph{exact}, puisque toutes les lignes sont lues. Great Expectations valide ensuite ce profil en exigeant
+que chaque compteur vaille 0.
+
+\begin{lstlisting}[language=Python,caption={Profil exact des violations et attentes Great Expectations (\code{src/cloudopt/quality.py})}]
+def usage_profile(df, contract):
+    """One row per trace_day: row count, duplicate keys and rows breaking each rule."""
+    rules = silver_usage_rules(contract)
+    profile = df.groupBy("trace_day").agg(
+        F.count(F.lit(1)).alias("rows"),
+        *[F.coalesce(F.sum(rule.violation.cast("long")), F.lit(0)).alias(rule.metric) for rule in rules])
+    duplicates = (df.groupBy("trace_day", "machine_id", "event_time_s").count()
+                  .filter(F.col("count") > 1).groupBy("trace_day")
+                  .agg(F.count(F.lit(1)).alias("duplicate_keys")))
+    return profile.join(duplicates, "trace_day", "left").fillna({"duplicate_keys": 0})
+
+# chaque compteur de violation doit valoir 0
+gxe.ExpectColumnValuesToBeBetween(column="duplicate_keys", min_value=0, max_value=0,
+                                  severity="critical", description="couple (machine_id, event_time_s) unique")
+\end{lstlisting}
+
+Pour \code{machine\_meta} (4\,034 lignes), Great Expectations lit directement la table. Les suites et les checkpoints
+sont réécrits depuis le code à chaque exécution : le code reste la seule source de vérité. Les \emph{Data Docs} (pages
+HTML de résultats) servent de preuve de validation.
+
+\section{Résultats}
+\begin{table}[H]\centering
+\begin{tabular}{|l|r|r|r|l|}\hline
+\hrow \thead{Table} & \thead{Règles} & \thead{Échecs critiques} & \thead{Avertissements} & \thead{Bloquant} \\\hline
+\code{silver\_machine\_meta} & 19 & 0 & 1 & non \\\hline
+\code{silver\_machine\_usage} & 25 & 0 & 0 & non \\\hline
+\end{tabular}
+\caption{Résultat de la porte qualité Silver}
+\end{table}
+
+Les 25 règles de \code{machine\_usage} ont été vérifiées sur les 246\,934\,814 lignes, en un peu plus de deux minutes. Le
+seul avertissement concerne 127 événements de statut, sur 109 machines, postérieurs à la fin de la trace (jusqu'à
+696\,633 s) : ce sont des données réelles, conservées et documentées. Le résultat est écrit dans le rapport
+\code{03b\_silver\_quality.json} et dans les Data Docs ; c'est ce résultat qui autorise, dans Airflow, le passage à la
+construction de Gold.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{gx_data_docs.png}
+\caption{Data Docs Great Expectations : historique des validations de Silver}
+\end{figure}
+
+% ================================================================== chapitre 6
+\chapter{Couche Gold et visualisation analytique}\label{ch:gold}
+\section{Objectif}
+Silver contient une donnée fiable mais trop fine pour décider : 247 millions de mesures individuelles ne se lisent pas
+dans un tableau de bord, et un modèle ne peut pas apprendre sur des mesures isolées sans connaître leur passé récent.
+La couche Gold produit, à partir de Silver validé, les tables directement utiles à la décision, pour deux publics :
+\begin{itemize}
+  \item les \textbf{exploitants et décideurs}, avec des agrégats de capacité par machine, par heure et par domaine de
+        panne, qui répondent à des questions comme \og{}quelles machines sont saturées, quand et à quelle fréquence ?\fg{} ;
+  \item le \textbf{modèle d'apprentissage}, avec une table de variables qui décrit, pour chaque mesure, l'état récent de
+        la machine, et la cible à prédire.
+\end{itemize}
+Les exigences étaient de calculer des indicateurs exacts (pas d'approximation ni de moyenne de moyennes), de ne
+jamais utiliser d'information du futur dans les variables, de traiter toutes les lignes dans la mémoire disponible, et
+de publier les agrégats dans PostgreSQL pour les outils de visualisation.
+
+\section{Les tables produites}
+Trois tables sont produites. Les deux premières sont des agrégats destinés à l'analyse ; la troisième garde une ligne
+par mesure, car le modèle fait une prédiction toutes les 10 secondes.
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|l|L|}\hline
+\hrow \thead{Table} & \thead{Grain} & \thead{Contenu} \\\hline
+\code{fact\_usage\_hourly} & machine $\times$ heure (733\,196 lignes) & moyennes, maxima, 95\textsuperscript{e}
+centiles exacts, taux de surcharge, couverture \\\hline
+\code{usage\_cube} & 7 grains (107\,894 lignes) & global, domaine de panne, heure du jour, domaine $\times$ heure, jour,
+machine, machine $\times$ heure \\\hline
+\code{overload\_features} & mesure (246\,934\,814 lignes) & 39 variables, cible à 5 minutes, découpage temporel,
+éligibilité \\\hline
+\end{tabularx}
+\caption{Tables de la couche Gold}
+\end{table}
+
+\section{Agrégats de capacité}
+\code{fact\_usage\_hourly} résume chaque machine pour chaque heure de trace : nombre de mesures, moyennes et maxima du
+CPU, de la mémoire et du disque, taux de mesures en surcharge (CPU ou mémoire $\geq$ 80\,\%), taux de mesures valides et
+couverture (mesures reçues sur les 360 attendues par heure). Les valeurs nulles sont ignorées par les agrégats : un
+disque invalide n'est jamais compté comme 0. \code{usage\_cube} calcule les mêmes indicateurs à sept niveaux de détail,
+toujours à partir des mesures brutes du groupe, et jamais à partir de moyennes de moyennes. Cette précision compte :
+la moyenne des moyennes horaires de machines qui n'ont pas le même nombre de mesures n'est pas la moyenne réelle du
+groupe. Le cube permet à un tableau de bord de passer d'une vue globale à une machine précise sans recalcul.
+
+\paragraph{Centiles exacts.} La fonction \code{percentile\_approx} de Spark garde un tampon par groupe dans la mémoire
+Java et a saturé la mémoire. Comme CPU, mémoire et disque sont des pourcentages entiers, nous calculons plutôt un
+histogramme \emph{(groupe, valeur) $\rightarrow$ nombre} (au plus 101 valeurs par groupe) puis, par une fenêtre
+cumulée, la plus petite valeur dont le cumul atteint $\lceil 0{,}95\,n \rceil$ : c'est le 95\textsuperscript{e} centile
+exact (méthode du rang le plus proche), calculé par un agrégat ordinaire que Spark peut déborder sur disque.
+
+\section{Variables du modèle}
+Un modèle qui ne verrait que la valeur actuelle du CPU ne pourrait pas distinguer une machine stable à 75\,\% d'une
+machine qui monte rapidement de 40 à 75\,\%. Les variables décrivent donc la \emph{dynamique} récente de chaque machine :
+son niveau, sa tendance et sa variabilité sur plusieurs horizons. Elles sont calculées par machine et par segment de
+continuité, en ne regardant \textbf{que le passé} :
+\begin{itemize}
+  \item valeurs retardées du CPU de 10 s, 1 min et 5 min, conservées seulement si la mesure est exactement à cet écart ;
+  \item moyennes, maxima et écarts types du CPU sur 1, 5, 10 et 30 minutes (fenêtres glissantes en temps) ;
+  \item mémoire, réseau et disque sur 5 et 30 minutes ;
+  \item couverture de l'historique : part des 181 mesures attendues sur 30 minutes réellement présentes ;
+  \item caractéristiques de la machine (cœurs, mémoire, domaines de panne, statut), par jointure.
+\end{itemize}
+
+\begin{lstlisting}[language=Python,caption={Fenêtres glissantes, retards exacts et cible (\code{src/cloudopt/gold.py}, extrait simplifié)}]
+base = Window.partitionBy("machine_id", "continuity_segment_id").orderBy("event_time_s")
+last = {s: base.rangeBetween(-s, 0) for s in (60, 300, 600, 1800)}   # passé seulement
+future = base.rangeBetween(10, 300)                                  # 5 minutes suivantes
+
+def _exact_lag(column, rows, seconds, window):
+    """Value rows back, kept only if it is exactly seconds earlier."""
+    lag_time = F.lag("event_time_s", rows).over(window)
+    return F.when(F.col("event_time_s") - lag_time == seconds, F.lag(column, rows).over(window))
+
+(usage
+    .withColumn("cpu_lag_5m", _exact_lag("cpu_util_percent", 30, 300, base))
+    .withColumn("cpu_delta_5m", F.col("cpu_util_percent") - F.col("cpu_lag_5m"))
+    .withColumn("cpu_max_30m", F.max("cpu_util_percent").over(last[1800]))
+    .withColumn("cpu_stddev_30m", F.stddev_pop("cpu_util_percent").over(last[1800]))
+    .withColumn("history_coverage_rate", F.count(F.lit(1)).over(last[1800]) / F.lit(181))
+    .withColumn("will_cpu_overload_next_5m",
+                (F.max("cpu_util_percent").over(future) >= 80).cast("int")))
+\end{lstlisting}
+
+\paragraph{Cible et éligibilité.} La cible \code{will\_cpu\_overload\_next\_5m} vaut 1 si le CPU atteint 80\,\% dans les
+cinq minutes qui suivent, et reste nulle si aucune mesure ne suit dans le segment. Aucune ligne n'est supprimée : une
+colonne \code{is\_model\_eligible} indique les lignes utilisables par le modèle, celles dont l'historique de 30 minutes
+et le futur de 5 minutes sont couverts à au moins 90\,\%. Les colonnes \code{future\_*} et \code{will\_*} servent à
+construire la cible et sont \textbf{interdites} comme variables d'entrée (contrôle automatique dans
+\code{config/modeling.yaml}).
+
+\paragraph{Découpage temporel.} Les jours 0 à 5 servent à l'entraînement, le jour 6 à la validation et le jour 7 au
+test (figure~\ref{fig:days}). Un découpage aléatoire aurait mélangé des mesures distantes de 10 secondes entre
+entraînement et test, et surévalué le modèle.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth]{rows_by_day.png}
+\caption{Volume par jour de trace et découpage temporel}\label{fig:days}
+\end{figure}
+
+\section{Traitement par tranches et contrôles}
+Calculer des fenêtres glissantes sur 247 millions de lignes en une seule fois dépassait la mémoire disponible.
+Pour tenir en mémoire, \code{fact\_usage\_hourly} et \code{overload\_features} sont construits jour par jour (avec 30
+minutes avant et 5 minutes après chaque jour pour les fenêtres), et par lots de machines ; le cube est construit grain
+par grain. Les tests vérifient que chaque tranche donne exactement les lignes d'un passage unique. En fin de job, le
+script vérifie que chaque table compte toutes les lignes Silver, jour par jour. Une option \code{--resume} ne
+reconstruit que les jours incomplets après un arrêt. La construction complète prend environ 55 minutes.
+
+\section{Chargement dans PostgreSQL et restitution}
+Les tables analytiques sont copiées dans PostgreSQL par JDBC : écriture dans une table de travail, puis échange avec
+l'ancienne table dans une seule transaction, pour que les tableaux de bord ne voient jamais une table à moitié chargée.
+Les index sont créés, puis le nombre de lignes PostgreSQL est comparé à celui de Delta (733\,196 et 107\,894 lignes,
+égaux). Grafana et Superset restituent ensuite la capacité du parc.
+
+\begin{lstlisting}[language=SQL,caption={Requête Grafana : 95\textsuperscript{e} centile du CPU par domaine de panne}]
+SELECT hour_ts AS time, failure_domain_1::text AS metric, avg(cpu_p95) AS value
+FROM gold.fact_usage_hourly
+WHERE $__timeFilter(hour_ts)
+GROUP BY 1, 2
+ORDER BY 1;
+\end{lstlisting}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{grafana_gold.png}
+\caption{Grafana : tableau de bord « CloudOpt Gold »}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{superset_gold.png}
+\caption{Superset : tableau de bord analytique}
+\end{figure}
+
+% ================================================================== chapitre 7
+\chapter{Modèle de prédiction des surcharges}\label{ch:ml}
+\section{Objectif}
+Les tableaux de bord montrent les surcharges passées ; l'objectif de cette étape est de les \emph{anticiper}. Il s'agit
+de prédire, toutes les 10 secondes et pour chaque machine, la probabilité que son CPU atteigne 80\,\% dans les cinq
+minutes qui suivent. Cinq minutes laissent à un exploitant ou à un ordonnanceur le temps d'agir : déplacer une tâche,
+retarder un traitement par lots ou ajouter une ressource.
+
+Le modèle n'a d'intérêt que s'il fait mieux que ce qu'un exploitant ferait sans lui, c'est-à-dire une simple règle à
+seuil (\og{}alerter si le CPU dépasse 70\,\%\fg{}) : c'est la référence à battre. Les exigences étaient les suivantes :
+\begin{itemize}
+  \item comparer plusieurs familles de modèles et plusieurs règles dans les mêmes conditions ;
+  \item évaluer honnêtement : choix du modèle et du seuil sur la validation, test lu une seule fois ;
+  \item mesurer des indicateurs utiles à l'exploitant, comme le nombre de fausses alertes par machine et par heure ;
+  \item tracer chaque expérience et publier le modèle retenu dans un registre, pour qu'il soit utilisable en temps réel.
+\end{itemize}
+
+\section{Préparation des données d'entraînement}
+\paragraph{Échantillon.} Le train (jours 0 à 5) compte environ 156 millions de lignes éligibles, trop pour la mémoire
+disponible. Les modèles sont donc ajustés sur un échantillon aléatoire, tiré avec une graine fixe et écrit une fois en
+Delta pour que tous les candidats lisent exactement les mêmes lignes : 0,5\,\% (779\,760 lignes) pour un premier tour
+appelé \emph{baseline}, puis 2\,\% (3\,109\,176 lignes, 94\,657 surcharges) pour le tour \emph{r2}.
+
+\paragraph{Pré-traitement.} Il est intégré au pipeline du modèle et ajusté sur le train seulement, pour ne rien
+apprendre de la validation ou du test : imputation des variables numériques par la médiane, indicateurs absents à 0,
+encodage \emph{one-hot} des catégories (une catégorie inconnue a sa propre case), puis assemblage en un vecteur.
+
+\begin{lstlisting}[language=Python,caption={Pipeline de pré-traitement Spark ML (\code{src/ml/feature\_pipeline.py}, extrait simplifié)}]
+stages = [Imputer(strategy="median", inputCols=numeric, outputCols=imputed)]
+stages += [StringIndexer(inputCol=c, outputCol=f"{c}__index", handleInvalid="keep") for c in categoricals]
+stages.append(OneHotEncoder(inputCols=indexed, outputCols=encoded, handleInvalid="keep"))
+stages.append(VectorAssembler(inputCols=imputed + booleans + encoded, outputCol="features",
+                              handleInvalid="keep"))
+pipeline = Pipeline(stages=stages + [GBTClassifier(featuresCol="features", labelCol="label",
+                                                   weightCol="class_weight", maxIter=200, maxDepth=6)])
+\end{lstlisting}
+
+\paragraph{Déséquilibre des classes.} Environ 3\,\% des lignes sont des surcharges. Sans correction, un modèle peut
+prédire \og{}jamais de surcharge\fg{} et avoir 97\,\% d'exactitude. Chaque ligne reçoit donc un poids inverse à la
+fréquence de sa classe, de sorte que les deux classes pèsent autant :
+\[ w_{\text{classe}} = \frac{N}{2 \times N_{\text{classe}}} \]
+
+\section{Candidats et protocole d'évaluation}
+Trois règles servent de référence (CPU actuel $\geq$ 70\,\%, CPU max sur 5 min $\geq$ 75\,\%, CPU $\geq$ 60\,\% en
+hausse de 10 points sur 5 min), face à trois familles de modèles MLlib : régression logistique, forêt aléatoire et
+arbres boostés (GBT)~\cite{friedman}. Le tour r2 ajoute une forêt plus profonde et deux GBT (profondeur 8 avec 100
+itérations, profondeur 6 avec 200 itérations à pas 0,05).
+
+\begin{itemize}
+  \item \textbf{Validation} (jour 6, 32 millions de lignes, en entier) : pour chaque modèle, le seuil de décision est
+        choisi au meilleur F1 sur une grille de 0,05 à 0,99.
+  \item \textbf{Métriques} : précision (part des alertes justifiées), rappel (part des surcharges annoncées), F1, PR-AUC
+        (adaptée aux classes rares~\cite{davis}) et fausses alertes par machine-heure, l'indicateur le plus concret
+        pour un exploitant.
+  \item \textbf{Choix} : le modèle retenu est le meilleur F1 de validation ; la meilleure règle sert de référence.
+  \item \textbf{Test} (jour 7) : lu \emph{une seule fois}, au seuil figé, pour le modèle retenu et la règle de référence.
+        Le script refuse de réévaluer le test pour la même comparaison.
+\end{itemize}
+
+\paragraph{Évaluer 32 millions de lignes sans les charger en mémoire.} Les scores ne sont jamais collectés : une seule
+agrégation Spark range les probabilités dans 1\,000 cases par classe. Toutes les métriques, pour tous les seuils, sont
+ensuite calculées en Python à partir de cette petite table.
+
+\begin{lstlisting}[language=Python,caption={Histogramme des scores et métriques à un seuil (\code{src/ml/score\_histogram.py}, extrait simplifié)}]
+def score_histogram(df, score_column, label_column):
+    """{(bin, label): rows}. One aggregation; nothing is cached or collected but the table."""
+    rows = (df.select(F.least(F.floor(F.col(score_column) * 1000), F.lit(999)).alias("bin"),
+                      F.col(label_column).cast("int").alias("label"))
+              .groupBy("bin", "label").count().collect())
+    return {(r["bin"], r["label"]): r["count"] for r in rows}
+
+def confusion_at(histogram, threshold, seconds_per_row):
+    cut = round(threshold * 1000)
+    tp = sum(c for (b, label), c in histogram.items() if label == 1 and b >= cut)
+    fp = sum(c for (b, label), c in histogram.items() if label == 0 and b >= cut)
+    ...
+    machine_hours = rows * seconds_per_row / 3600
+    return {"precision": tp / (tp + fp), "recall": tp / positives,
+            "false_alerts_per_machine_hour": fp / machine_hours, ...}
+\end{lstlisting}
+
+\section{Résultats de validation}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{models_validation.png}
+\caption{F1 et PR-AUC de validation des candidats (gris : baseline, vert : r2)}
+\end{figure}
+
+\begin{table}[H]\centering
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|l|r|r|r|r|r|r|}\hline
+\hrow \thead{Tour} & \thead{Candidat} & \thead{Seuil} & \thead{Préc.} & \thead{Rappel} & \thead{F1} & \thead{PR-AUC} & \thead{F.A./h} \\\hline
+r2 & GBT lent (200 it.) & 0,90 & 0,524 & 0,548 & \textbf{0,536} & \textbf{0,541} & 4,35 \\\hline
+r2 & GBT profond & 0,90 & 0,534 & 0,527 & 0,530 & 0,535 & 4,02 \\\hline
+baseline & GBT & 0,90 & 0,517 & 0,540 & 0,528 & 0,530 & 4,40 \\\hline
+r2 & Forêt aléatoire profonde & 0,85 & 0,487 & 0,560 & 0,521 & 0,519 & 5,15 \\\hline
+baseline & Forêt aléatoire & 0,85 & 0,513 & 0,527 & 0,520 & 0,509 & 4,37 \\\hline
+r2 & Régression logistique & 0,85 & 0,388 & 0,543 & 0,452 & 0,384 & 7,49 \\\hline
+baseline & Régression logistique & 0,85 & 0,388 & 0,538 & 0,451 & 0,382 & 7,41 \\\hline
+-- & Règle CPU $\geq$ 70\,\% & -- & 0,420 & 0,411 & 0,415 & 0,187 & 4,97 \\\hline
+-- & Règle CPU max 5 min $\geq$ 75\,\% & -- & 0,283 & 0,627 & 0,390 & 0,186 & 13,87 \\\hline
+-- & Règle de tendance & -- & 0,140 & 0,211 & 0,168 & 0,049 & 11,28 \\\hline
+\end{tabular}
+\caption{Comparaison des candidats sur la validation (jour 6) ; F.A./h : fausses alertes par machine-heure}
+\end{table}
+
+Les arbres boostés dominent ; le GBT à 200 itérations du tour r2 obtient le meilleur F1 et la meilleure PR-AUC. Les
+règles à seuil, malgré une précision correcte, ont une PR-AUC trois fois plus faible : elles ne savent pas classer les
+situations intermédiaires. Les variables les plus utiles au modèle sont le maximum du CPU sur 30 minutes (32\,\% de
+l'importance) et sur 10 minutes (19\,\%), puis l'écart type du CPU sur 30 minutes.
+
+\section{Évaluation finale sur le test}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{test.png}
+\caption{Modèles retenus et règle de référence sur le jour de test}
+\end{figure}
+
+\begin{table}[H]\centering
+\begin{tabular}{|l|l|r|r|r|r|}\hline
+\hrow \thead{Tour} & \thead{Candidat} & \thead{Précision} & \thead{Rappel} & \thead{F1} & \thead{PR-AUC} \\\hline
+r2 & GBT lent (champion) & 0,776 & 0,811 & \textbf{0,793} & \textbf{0,877} \\\hline
+baseline & GBT & 0,773 & 0,791 & 0,782 & 0,866 \\\hline
+-- & Règle CPU $\geq$ 70\,\% & 0,787 & 0,644 & 0,708 & 0,535 \\\hline
+\end{tabular}
+\caption{Évaluation unique sur le jour de test (jour 7)}
+\end{table}
+
+Le jour 7 compte 7,8\,\% de surcharges contre 2,4\,\% le jour 6 : à seuil égal, la précision y est mécaniquement plus
+haute. La comparaison pertinente est donc modèle contre règle \emph{sur le même jour} : le modèle annonce 81\,\% des
+surcharges contre 64\,\% pour la règle, avec une précision comparable.
+
+\section{Suivi et mise en production avec MLflow}
+Chaque candidat est un \emph{run} MLflow~\cite{mlflow} avec ses paramètres, ses métriques, ses courbes et ses artefacts.
+Le modèle retenu est enregistré dans le registre sous le nom \code{cloudopt-cpu-overload}, avec son seuil en étiquette.
+Un script de promotion compare le nouveau modèle au modèle en production sur le F1 de validation, et ne lui donne
+l'alias \code{champion} que s'il est strictement meilleur : la version 2 (tour r2) a ainsi remplacé la version 1 (F1
+0,536 contre 0,528), qui reste accessible sous l'alias \code{previous\_champion}. Le service temps réel charge toujours
+le modèle désigné par l'alias \code{champion}.
+
+Ce mécanisme sépare l'entraînement de l'utilisation : la couche temps réel ne connaît pas de numéro de version, elle
+demande simplement \og{}le champion\fg{}. Changer de modèle revient à déplacer l'alias, et revenir en arrière en cas de
+problème revient à le remettre sur \code{previous\_champion}, sans modifier de code. Chaque version garde le lien vers
+le run qui l'a produite : on retrouve ses paramètres, ses données d'entraînement et ses métriques.
+
+\section{Seuil d'exploitation}
+Le seuil 0,90, qui maximise le F1, laisse environ quatre fausses alertes par machine-heure. Pour un exploitant, un budget
+de fausses alertes est plus parlant : nous avons choisi, sur la validation, le seuil le plus bas qui respecte un budget
+de deux fausses alertes par machine-heure, soit \textbf{0,938}.
+
+\begin{table}[H]\centering
+\begin{tabular}{|l|l|r|r|r|r|}\hline
+\hrow \thead{Jour} & \thead{Seuil} & \thead{Précision} & \thead{Rappel} & \thead{F1} & \thead{Fausses alertes / h} \\\hline
+validation & 0,900 (F1 max) & 0,524 & 0,548 & 0,536 & 4,35 \\\hline
+validation & 0,938 (exploitation) & 0,663 & 0,447 & 0,534 & \textbf{1,99} \\\hline
+test & 0,900 (F1 max) & 0,776 & 0,811 & 0,793 & 6,61 \\\hline
+test & 0,938 (exploitation) & 0,860 & 0,751 & 0,802 & \textbf{3,46} \\\hline
+\end{tabular}
+\caption{Effet du seuil d'exploitation}
+\end{table}
+
+Le F1 ne bouge presque pas et les fausses alertes sont divisées par deux.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{mlflow_runs.png}
+\caption{MLflow : runs des deux tours d'entraînement}
+\end{figure}
+
+% ================================================================== chapitre 8
+\chapter{Prédiction en temps réel avec Kafka}\label{ch:stream}
+\section{Objectif}
+Un modèle de prévision à cinq minutes n'a de valeur que s'il est appliqué au moment où les mesures arrivent : une
+prédiction calculée le lendemain par un traitement batch arriverait trop tard. L'objectif de cette étape est de mettre en
+œuvre la \textbf{couche de vitesse} de l'architecture Lambda : recevoir un flux continu de mesures, appliquer le modèle
+champion à chacune, et publier des alertes en quelques secondes.
+
+Les exigences étaient les suivantes :
+\begin{itemize}
+  \item calculer \emph{exactement} les mêmes variables qu'à l'entraînement, sinon le modèle recevrait des entrées
+        différentes de celles qu'il a apprises et ses performances ne seraient plus garanties ;
+  \item conserver l'historique récent de chaque machine entre deux micro-batches, puisque les variables portent sur
+        les 30 dernières minutes ;
+  \item éviter les alertes en rafale et les doublons après une panne ou un redémarrage ;
+  \item mesurer la latence et vérifier la qualité des prédictions face à ce qui s'est réellement passé.
+\end{itemize}
+
+\section{Le flux de bout en bout}
+Le traitement d'une mesure suit cinq étapes, de sa production à son affichage :
+\begin{enumerate}
+  \item Le \textbf{producteur} (rejeu de la trace) publie chaque mesure dans le topic \code{cloudopt.machine-usage}.
+  \item \textbf{Kafka} conserve les messages dans 3 partitions, ordonnés par machine.
+  \item Le \textbf{consommateur}, un job Spark Structured Streaming~\cite{structured}, lit les nouveaux messages toutes
+        les 10 secondes (un \emph{micro-batch}).
+  \item Pour chaque micro-batch, Spark calcule les variables, applique le modèle et écrit les prédictions et les alertes
+        dans PostgreSQL, puis publie les alertes dans le topic \code{cloudopt.overload-alerts}.
+  \item Grafana et l'application web affichent le résultat en direct.
+\end{enumerate}
+
+\section{Le producteur : rejeu de la trace}
+La trace étant historique, un script rejoue le jour de test (que le modèle n'a jamais vu) pour 300 machines, dans
+l'ordre du temps, à une vitesse réglable (\code{--speed 10} : 10 secondes de trace par seconde réelle). Chaque mesure
+devient un message JSON dont la clé est la machine. Le producteur est configuré en mode idempotent (un message
+renvoyé après une erreur réseau n'est pas écrit deux fois) et regroupe puis compresse les messages (lz4) avant de les envoyer,
+ce qui limite le nombre d'échanges réseau. Dans un déploiement réel, ce script serait remplacé par les agents de
+supervision des machines, sans changer le reste de la chaîne.
+
+\begin{lstlisting}[language=Python,caption={Publication des mesures dans Kafka (\code{src/pipelines/06b\_replay\_to\_kafka.py})}]
+producer = Producer({"bootstrap.servers": "kafka:9092", "linger.ms": 50,
+                     "compression.type": "lz4", "enable.idempotence": True})
+for tick, rows in ticks(table, start_s, end_s):          # 10 secondes de trace à la fois
+    time.sleep(max(0, started + (tick - start_s) / speed - time.monotonic()))
+    for row in rows:
+        producer.produce("cloudopt.machine-usage", key=row["machine_id"], value=json.dumps(row))
+    producer.poll(0)
+producer.flush(30)
+\end{lstlisting}
+
+\section{Le consommateur : Spark Structured Streaming}
+Le job lit le topic, puis traite chaque micro-batch dans une fonction \code{foreachBatch}. Le point délicat est
+l'\textbf{historique} : une variable comme le maximum du CPU sur 30 minutes demande les 30 dernières minutes de la
+machine, alors qu'un micro-batch n'en contient que 10 secondes. Le job conserve donc, entre deux micro-batches, les
+30 dernières minutes de chaque machine (un \emph{état} écrit sur disque en Parquet), l'ajoute aux nouvelles mesures, et
+appelle \textbf{la fonction même qui a construit Gold}. Seules les nouvelles lignes sont ensuite notées.
+
+\begin{lstlisting}[language=Python,caption={Traitement d'un micro-batch (\code{src/pipelines/06c\_stream\_predict.py}, extrait simplifié)}]
+stream = (spark.readStream.format("kafka")
+          .option("kafka.bootstrap.servers", "kafka:9092")
+          .option("subscribe", "cloudopt.machine-usage")
+          .option("maxOffsetsPerTrigger", 60000).load())
+
+def process(batch, batch_id):
+    events = deduplicate(parse_usage_events(batch))        # JSON -> colonnes typées
+    history, last_positive = state.load(batch_id)          # 30 dernières minutes par machine
+    context = with_history(history, events)
+    features = serving_features(context, meta)             # = build_overload_features de Gold
+    scored = model.transform(cast_model_inputs(features, config))
+    predictions = prediction_rows(scored, threshold, model_version, batch_id)
+    alerts = open_alerts(predictions, last_positive)       # une alerte par épisode
+    write_jdbc(predictions, "predictions"); write_jdbc(alerts, "alerts")
+    state.save(batch_id, trim_history(context), latest_positive(predictions, last_positive))
+
+query = (stream.writeStream.foreachBatch(process)
+         .option("checkpointLocation", "data/stream/checkpoints/06c")
+         .trigger(processingTime="10 seconds").start())
+\end{lstlisting}
+
+\paragraph{Règles métier du flux.}
+\begin{itemize}
+  \item \textbf{Préchauffage} : une machine dont moins de 90\,\% des mesures des 30 dernières minutes sont arrivées est
+        notée mais jamais alertée, comme à l'entraînement où ces lignes n'étaient pas éligibles.
+  \item \textbf{Une alerte par épisode} : le modèle prédit toutes les 10 secondes ; une alerte n'est ouverte que si la
+        dernière prédiction positive de la machine date de plus de 5 minutes, sinon une même surcharge produirait des
+        dizaines d'alertes.
+  \item \textbf{Reprise sans doublon} : les offsets Kafka atteints sont conservés dans le \emph{checkpoint} de Spark ; un
+        micro-batch rejoué après une panne supprime d'abord ses propres lignes avant de les réécrire.
+\end{itemize}
+
+\section{Résultats et vérification}
+Après le rejeu, un script compare les résultats du flux à ceux du batch : pour chaque mesure dont les 30 minutes
+d'historique ont été entièrement reçues, les variables et la probabilité calculées en flux doivent être égales à celles
+de Gold. Il mesure aussi la précision et le rappel face au futur réel, et la latence.
+
+\begin{table}[H]\centering
+\begin{tabular}{|l|r|}\hline
+\hrow \thead{Mesure} & \thead{Valeur} \\\hline
+Mesures notées en streaming & 430\,502 \\\hline
+Lignes contrôlées en parité avec le batch & 373\,287 \\\hline
+Écart maximal (variables et probabilités) & 0 (parité exacte) \\\hline
+Précision / rappel / F1 face au futur réel & 0,686 / 0,916 / 0,784 \\\hline
+Alertes ouvertes (machines) & 73 (42) \\\hline
+Traitement moyen d'un micro-batch & 4,1 s \\\hline
+Latence Kafka $\rightarrow$ résultat (régime établi) & 7,2 s \\\hline
+\end{tabular}
+\caption{Résultats du traitement en temps réel}
+\end{table}
+
+Spark Structured Streaming a été préféré à Flink ou Kafka Streams : le modèle et les variables étant du code Spark, le
+même code sert au batch et au flux sans réécriture, ce qui garantit la parité. La latence de quelques secondes est
+largement suffisante pour une prévision à cinq minutes.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{grafana_live.png}
+\caption{Grafana : tableau de bord « CloudOpt Live »}
+\end{figure}
+
+% ================================================================== chapitre 9
+\chapter{Orchestration avec Airflow}\label{ch:airflow}
+\section{Objectif}
+Jusqu'ici, chaque étape s'exécute par un script lancé à la main. En exploitation, cela pose plusieurs problèmes : il faut
+connaître l'ordre des étapes, vérifier que la précédente a réussi, relancer une étape échouée et garder une trace de
+chaque exécution. L'objectif de cette étape est d'\textbf{orchestrer} la couche batch avec Apache Airflow : enchaîner
+automatiquement les traitements, de l'ingestion à la promotion du modèle, dans le bon ordre, avec reprise, suivi et
+arrêt en cas de donnée invalide.
+
+Les exigences étaient de réutiliser les scripts existants sans les réécrire, de garantir que la porte qualité arrête
+tout le reste en cas d'échec, de pouvoir activer ou désactiver une étape au lancement (par exemple ne pas réentraîner
+le modèle), et de tenir dans la mémoire disponible en n'exécutant qu'une tâche à la fois.
+
+\section{Mise en œuvre}
+Le DAG \code{cloudopt\_pipeline}~\cite{airflow} (graphe orienté sans cycle) enchaîne neuf tâches : ingestion Bronze,
+construction Silver, porte qualité, construction Gold, chargement PostgreSQL, échantillon d'entraînement, entraînement
+et comparaison, évaluation sur le test et promotion du champion. Chaque tâche lance un conteneur de l'image Spark
+(\emph{DockerOperator}) : le code exécuté est exactement celui des scripts du projet, sans installer Spark dans
+Airflow.
+
+\begin{lstlisting}[language=Python,caption={Définition du DAG (\code{airflow/dags/cloudopt\_pipeline.py}, extrait simplifié)}]
+with DAG(dag_id="cloudopt_pipeline", schedule=None, max_active_runs=1, max_active_tasks=1,
+         params={"run_silver": Param(True, type="boolean"), "run_ml": Param(True, type="boolean"),
+                 "round": Param("r2", type="string")}) as dag:
+    previous = None
+    for task_id, param, command in STEPS:
+        task = DockerOperator(task_id=task_id, image="cloudopt/spark:4.2.0-delta4.5.0",
+                              command=switched(param, command),     # code 99 si l'étape est désactivée
+                              mounts=[Mount(source=HOST_PROJECT_DIR, target="/workspace", type="bind")],
+                              network_mode="cloudopt_default", skip_on_exit_code=99,
+                              trigger_rule="none_failed")
+        if previous is not None:
+            previous >> task
+        previous = task
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{Une tâche à la fois} : chaque job Spark utilise l'essentiel de la mémoire disponible.
+  \item \textbf{Porte qualité} : si la validation de Silver échoue, la tâche sort en erreur et rien en aval ne
+        s'exécute.
+  \item \textbf{Étapes activables} : une étape désactivée au déclenchement est marquée « ignorée » et la suite continue.
+  \item \textbf{Reprises} : les scripts sont idempotents (reprise de Gold, candidats déjà entraînés sautés, test non
+        réévalué) et une tâche échouée est relancée une fois.
+\end{itemize}
+
+\section{Exécution}
+Un run complet a été lancé depuis l'interface d'Airflow, Bronze étant déjà ingéré et le modèle déjà entraîné. Il a
+reconstruit Silver, validé la qualité, reconstruit Gold, rechargé PostgreSQL et vérifié le champion, en 1~h~03 au
+total, sans erreur. Le tableau suivant détaille chaque tâche.
+\begin{table}[H]\centering
+\begin{tabular}{|l|l|l|}\hline
+\hrow \thead{Tâche} & \thead{État} & \thead{Durée} \\\hline
+\code{bronze\_ingest} & désactivée & -- \\\hline
+\code{build\_silver} & réussie & 5,2 min \\\hline
+\code{check\_silver\_quality} & réussie & 2,2 min \\\hline
+\code{build\_gold} & réussie & 55,5 min \\\hline
+\code{load\_gold\_postgres} & réussie & 0,3 min \\\hline
+\code{prepare\_training\_sample} & ignorée (déjà réalisée) & -- \\\hline
+\code{train\_compare\_models} & ignorée (déjà réalisée) & -- \\\hline
+\code{evaluate\_test} & ignorée (déjà réalisée) & -- \\\hline
+\code{promote\_champion} & réussie & quelques secondes \\\hline
+\end{tabular}
+\caption{Run complet du DAG}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth]{airflow_graph.png}
+\caption{Airflow : vue grille des runs du DAG}
+\end{figure}
+
+% ================================================================== chapitre 10
+\chapter{Tests et intégration continue}\label{ch:ci}
+\section{Objectif}
+Une plateforme de traitement de données peut produire des résultats faux sans jamais afficher d'erreur : une ligne
+perdue dans une jointure, une fenêtre mal bornée ou une valeur nulle comptée comme 0 passent inaperçues. L'objectif de
+cette étape est de vérifier automatiquement, à chaque modification du code, que les règles importantes du projet sont
+toujours respectées, avant que la modification n'atteigne les données réelles. Les tests portent donc moins sur le
+\og{}code qui tourne\fg{} que sur les propriétés des données : aucune perte de ligne, aucune fuite du futur, parité entre
+batch et flux.
+
+\section{Tests automatisés}
+Le code est couvert par des tests automatisés exécutés sur de petites données synthétiques, construites dans les tests.
+Ils vérifient notamment :
+\begin{itemize}
+  \item que Bronze conserve toutes les lignes et que Silver ne retire que les lignes invalides ;
+  \item que les agrégats ignorent les valeurs nulles au lieu de les compter comme 0 ;
+  \item qu'un traitement par jour ou par lot de machines donne exactement le résultat d'un passage unique ;
+  \item l'absence de fuite de la cible et le découpage temporel ;
+  \item les métriques du modèle calculées par histogramme, face à un calcul direct ;
+  \item l'égalité entre les variables du flux et celles de Gold, et la reprise du streaming après une panne ;
+  \item la structure et l'ordre des tâches du DAG Airflow.
+\end{itemize}
+
+\begin{lstlisting}[language=Python,caption={Test : les variables calculées en flux égalent celles de Gold (\code{tests/test\_streaming.py})}]
+def test_streamed_features_equal_gold_features(spark):
+    usage, meta = _silver(spark)
+    gold = build_overload_features(usage, meta)
+    history, streamed = None, []
+    for lo in range(start, start + 50 * 60, 300):                 # micro-batches de 5 minutes
+        batch = parse_usage_events(_kafka(spark, usage.filter(F.col("event_time_s").between(lo, lo + 299))))
+        context = with_history(history, batch)
+        streamed.append(serving_features(context, meta).select("machine_id", "event_time_s", *COMPARED))
+        history = trim_history(context).localCheckpoint()
+    ...
+    for column in COMPARED:
+        diff = joined.agg(F.max(F.abs(F.col(f"s.{column}") - F.col(f"g.{column}")))).first()[0]
+        assert (diff or 0) < 1e-9, column
+\end{lstlisting}
+
+\section{Intégration continue}
+À chaque modification poussée sur GitHub, GitHub Actions exécute trois jobs. Une modification qui casse un test est
+signalée en rouge sur GitHub avant d'être utilisée.
+
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|L|l|}\hline
+\hrow \thead{Job} & \thead{Contenu} & \thead{Résultat} \\\hline
+Contrôles statiques & compilation, analyse du code (ruff), contrats de données, notebooks, suites Great Expectations,
+tableaux de bord, configuration Docker Compose & réussi \\\hline
+Tests Spark & suite complète avec PySpark 4.2, Java 21 et Great Expectations & 57 tests réussis \\\hline
+DAG Airflow & import du DAG avec Airflow 3.4.1, ordre et règles des tâches & 3 tests réussis \\\hline
+\end{tabularx}
+\caption{Jobs de l'intégration continue}
+\end{table}
+
+% ================================================================== chapitre 11
+\chapter{Application web de restitution}\label{ch:web}
+\section{Objectif}
+Grafana et Superset répondent bien à la supervision et à l'analyse, mais chacun ne montre qu'une partie du projet, et
+aucun n'explique le fonctionnement de la chaîne de bout en bout. L'objectif de cette application est de réunir en un
+seul endroit toute la plateforme : les indicateurs de capacité, le suivi du flux temps réel, le comportement du modèle et
+l'état du pipeline, avec une interface claire, destinée à un exploitant comme à une personne qui découvre le projet.
+
+\section{Mise en œuvre}
+Une application web (interface React, API FastAPI) complète Grafana et Superset. L'API lit PostgreSQL (schémas
+\code{gold} et \code{live}), les rapports des étapes et le registre MLflow ; l'interface comprend cinq pages :
+\begin{itemize}
+  \item \textbf{Accueil} : chiffres clés et architecture ;
+  \item \textbf{Analyse Gold} : filtres (CPU ou mémoire, jours, domaine, machine), filtrage croisé entre les graphiques,
+        carte de chaleur jour $\times$ heure, détail d'une machine ;
+  \item \textbf{Temps réel} : chaîne Machines $\rightarrow$ Kafka $\rightarrow$ Spark $\rightarrow$ modèle $\rightarrow$
+        alertes animée, débit, retard de Spark, latence, précision et rappel glissants ;
+  \item \textbf{Modèle} : simulateur du seuil d'alerte, recalculé depuis l'histogramme des scores de validation ;
+  \item \textbf{Pipeline} : couches, qualité, runs Airflow et intégration continue.
+\end{itemize}
+L'état du temps réel est envoyé au navigateur toutes les deux secondes par WebSocket. Un thème clair et un thème sombre
+sont proposés.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{web_gold_interactive_light.png}
+\caption{Application web : analyse Gold filtrée sur le jour 7 et un domaine de panne}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{web_model_threshold_light.png}
+\caption{Application web : simulateur du seuil d'alerte}
+\end{figure}
+
+% ================================================================== chapitre 12
+\chapter{Difficultés rencontrées et solutions}\label{ch:issues}
+Le traitement de 247 millions de lignes sur un seul poste a soulevé des difficultés de mémoire, d'infrastructure et de
+streaming. Le tableau~\ref{tab:issues} les résume avec leur cause et la solution retenue.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{4.9cm}|}
+\hline
+\hrow \thead{Étape} & \thead{Symptôme} & \thead{Cause} & \thead{Solution} \\\hline\endfirsthead
+\hline\hrow \thead{Étape} & \thead{Symptôme} & \thead{Cause} & \thead{Solution} \\\hline\endhead
+\endfoot
+\caption{Difficultés rencontrées, causes et solutions}\label{tab:issues}\endlastfoot
+Infra & Image minio/minio introuvable & MinIO a retiré son image de Docker Hub & build communautaire \code{pgsty/minio}, version épinglée \\\hline
+Infra & Images Debezium absentes & Debezium ne publie plus que sur quay.io & image Kafka Connect construite depuis Apache Kafka + archive vérifiée \\\hline
+Infra & Port 5000 occupé sur macOS & AirPlay écoute sur ce port & MLflow publié sur le port 5001 \\\hline
+Infra & Conflits de bibliothèques Java & doublons entre PySpark et les dépendances & installation des jars sans doublon, versions alignées \\\hline
+Qualité & JVM arrêtée en validant 247 M lignes & Great Expectations matérialise les lignes & profil exact calculé par Spark, validé par Great Expectations \\\hline
+Gold & Mémoire saturée (centiles) & un tampon par groupe dans la JVM & centile exact lu dans un histogramme valeur $\rightarrow$ nombre \\\hline
+Gold & Mémoire saturée (fenêtres) & débordement des fenêtres sur disque & seuil de débordement relevé (fenêtres $\leq$ 8\,850 lignes) \\\hline
+Gold & Job tué & job lancé deux fois en parallèle & une seule JVM à la fois, reprise avec \code{--resume} \\\hline
+Gold & Job bloqué des heures & veille de l'ordinateur & \code{caffeinate} pendant les exécutions longues \\\hline
+ML & Mémoire saturée à la lecture de Gold & tas Java fragmenté par de gros tampons & collecteur ParallelGC, lots Parquet réduits \\\hline
+ML & Processus Spark tué & Docker limité à 8 Go & Docker à 12 Go, Spark à 4 cœurs et 6 Go \\\hline
+ML & Évaluer 30 M lignes par jour & impossible de tout garder en mémoire & histogramme de 1\,000 cases par classe, métriques exactes \\\hline
+Streaming & Plan Spark qui grossit & lignée de l'état à chaque batch & état relu depuis Parquet à chaque batch \\\hline
+Streaming & Topic Kafka absent au démarrage & la source échoue sans topic & création des topics au démarrage du job \\\hline
+Streaming & Batches de plus d'une minute & 400 partitions de shuffle & 8 partitions : 3 à 5 s par batch \\\hline
+Streaming & État illisible après une reprise & réécriture du dossier lu & un dossier par batch, état précédent conservé (testé) \\\hline
+Streaming & Job tué par manque de mémoire & trop de services en parallèle & Spark à 3 Go pour le streaming \\\hline
+\end{longtable}}
+
+% ================================================================== conclusion
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+Ce projet a permis de construire une plateforme Big Data complète, de la donnée brute à la décision, selon une
+architecture Lambda. La couche batch (Bronze, Silver, Gold) traite l'intégralité des 247 millions de mesures avec une
+traçabilité de bout en bout et une porte qualité qui protège les étapes suivantes. Le modèle retenu prédit les
+surcharges cinq minutes à l'avance nettement mieux qu'une règle à seuil, et la couche de vitesse l'applique en temps réel
+sur un flux Kafka, avec exactement les mêmes calculs qu'à l'entraînement. L'orchestration, les tests automatisés et les
+tableaux de bord rendent l'ensemble exploitable et reproductible.
+
+Plusieurs prolongements sont envisageables :
+\begin{itemize}
+  \item entraîner les modèles sur l'ensemble du train grâce à un cluster Spark plus grand ;
+  \item fixer le seuil d'alerte à partir d'un coût métier (prix d'une fausse alerte contre une surcharge manquée) ;
+  \item brancher de vraies sources de mesures dans Kafka et planifier le DAG quotidiennement ;
+  \item étendre la prédiction à la mémoire et recommander automatiquement des migrations de charge ;
+  \item renforcer la gouvernance : rôles d'accès par profil (RBAC) et documentation de conformité.
+\end{itemize}
+
+% ================================================================== bibliographie
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliographie}
+\bibitem{alibaba} Alibaba Group. \emph{Alibaba Cluster Trace Program, cluster-trace-v2018}.
+  \url{https://github.com/alibaba/clusterdata/tree/master/cluster-trace-v2018}
+\bibitem{guo2019} J. Guo, Z. Chang, S. Wang et al. « Who Limits the Resource Efficiency of My Datacenter: An Analysis of
+  Alibaba Datacenter Traces ». \emph{IEEE/ACM International Symposium on Quality of Service (IWQoS)}, 2019.
+\bibitem{marz} N. Marz, J. Warren. \emph{Big Data: Principles and Best Practices of Scalable Realtime Data Systems}.
+  Manning, 2015.
+\bibitem{delta} M. Armbrust et al. « Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores ».
+  \emph{Proceedings of the VLDB Endowment}, 13(12), 2020.
+\bibitem{medallion} Databricks. \emph{What is a medallion architecture?}
+  \url{https://www.databricks.com/glossary/medallion-architecture}
+\bibitem{spark} M. Zaharia et al. « Apache Spark: A Unified Engine for Big Data Processing ». \emph{Communications of the
+  ACM}, 59(11), 2016.
+\bibitem{gx} Great Expectations. \emph{Documentation}. \url{https://docs.greatexpectations.io}
+\bibitem{mlflow} M. Zaharia et al. « Accelerating the Machine Learning Lifecycle with MLflow ». \emph{IEEE Data
+  Engineering Bulletin}, 41(4), 2018.
+\bibitem{davis} J. Davis, M. Goadrich. « The Relationship Between Precision-Recall and ROC Curves ». \emph{International
+  Conference on Machine Learning (ICML)}, 2006.
+\bibitem{friedman} J. H. Friedman. « Greedy Function Approximation: A Gradient Boosting Machine ». \emph{Annals of
+  Statistics}, 29(5), 2001.
+\bibitem{kafka} J. Kreps, N. Narkhede, J. Rao. « Kafka: a Distributed Messaging System for Log Processing ».
+  \emph{NetDB Workshop}, 2011.
+\bibitem{structured} M. Armbrust et al. « Structured Streaming: A Declarative API for Real-Time Applications in Apache
+  Spark ». \emph{ACM SIGMOD}, 2018.
+\bibitem{airflow} Apache Software Foundation. \emph{Apache Airflow Documentation}. \url{https://airflow.apache.org/docs/}
+\end{thebibliography}
+
+% ================================================================== annexes
+\appendix
+\addtocontents{toc}{\protect\vspace{6pt}}
+\chapter{Commandes de reproduction}\label{an:commands}
+\begin{lstlisting}[language=bash,caption={Reproduire l'ensemble du pipeline}]
+cp .env.example .env && docker compose up -d
+python scripts/download_alibaba_trace.py --extract
+docker compose exec notebook python src/pipelines/bronze_ingest.py
+docker compose exec notebook python src/pipelines/03_build_silver.py
+docker compose exec notebook python src/pipelines/03b_check_silver_quality.py
+docker compose exec notebook python src/pipelines/04_build_gold.py
+docker compose exec notebook python src/pipelines/04b_load_gold_postgres.py
+docker compose exec notebook python src/pipelines/05a_prepare_training_sample.py --round r2
+docker compose exec notebook python src/pipelines/05_train_compare_models.py --round r2
+docker compose exec notebook python src/pipelines/05b_evaluate_test.py --round r2
+docker compose exec notebook python src/pipelines/05c_promote_champion.py --round r2
+docker compose exec notebook python src/pipelines/05d_operating_threshold.py --max-false-alerts 2
+docker compose --profile stream up -d kafka kafka-ui
+docker compose exec notebook python src/pipelines/06a_prepare_replay.py --machines 300
+docker compose exec -d notebook python src/pipelines/06c_stream_predict.py --reset --starting-offsets latest
+docker compose exec notebook python src/pipelines/06b_replay_to_kafka.py --speed 10 --minutes 120
+docker compose exec notebook python src/pipelines/06d_evaluate_stream.py
+docker compose --profile batch up -d      # Airflow
+docker compose --profile viz up -d        # Grafana, Superset, application web
+\end{lstlisting}
+
+\chapter{Services et versions}\label{an:versions}
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|l|L|}\hline
+\hrow \thead{Service} & \thead{Version} & \thead{Adresse locale} \\\hline
+MinIO (pgsty/minio) & RELEASE.2026-08-04 & \url{http://localhost:9101} (console) \\\hline
+PostgreSQL & 17.12 & \code{localhost:5433} \\\hline
+MLflow & 3.18.2 & \url{http://localhost:5001} \\\hline
+Spark (PySpark) + Delta Lake & 4.2.0 + 4.5.0 & JupyterLab : \url{http://localhost:8888} \\\hline
+Apache Kafka (KRaft) / Kafka UI & 4.4.0 / 1.5.1 & \code{localhost:29092} / \url{http://localhost:8085} \\\hline
+Apache Airflow & 3.4.1 & \url{http://localhost:8080} \\\hline
+Grafana & 13.4.0 & \url{http://localhost:3000} \\\hline
+Superset & 6.1.0 & \url{http://localhost:8088} \\\hline
+Application web (React + FastAPI) & 1.0 & \url{http://localhost:8090} \\\hline
+\end{tabularx}
+\caption{Services de la plateforme}
+\end{table}
+
+\chapter{Structure du dépôt}\label{an:repo}
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|L|}\hline
+\hrow \thead{Dossier} & \thead{Contenu} \\\hline
+\code{src/cloudopt} & logique des couches : bronze, silver, quality, gold, streaming, postgres, spark \\\hline
+\code{src/ml} & préparation des variables, entraînement, évaluation, tours, histogrammes de scores \\\hline
+\code{src/pipelines} & un script exécutable par étape (\code{bronze\_ingest}, 03 à 06d) \\\hline
+\code{airflow/dags} & DAG \code{cloudopt\_pipeline} \\\hline
+\code{config}, \code{contracts}, \code{gx} & configuration du modèle, contrats de données, suites Great Expectations \\\hline
+\code{webapp} & application web : API FastAPI et interface React \\\hline
+\code{tests} & tests automatisés sur données synthétiques \\\hline
+\code{reports}, \code{docs} & rapports chiffrés de chaque étape, captures, documentation détaillée \\\hline
+\end{tabularx}
+\caption{Organisation du code}
+\end{table}
+
+\chapter{Variables du modèle}\label{an:features}
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{|l|L|}\hline
+\hrow \thead{Groupe} & \thead{Variables} \\\hline
+CPU instantané et retards & \code{cpu\_util\_percent}, \code{cpu\_lag\_10s}, \code{cpu\_lag\_1m}, \code{cpu\_lag\_5m}, \code{cpu\_delta\_5m} \\\hline
+CPU sur fenêtres & \code{cpu\_mean\_1m}, \code{cpu\_mean\_5m}, \code{cpu\_max\_5m}, \code{cpu\_stddev\_5m}, \code{cpu\_mean\_10m}, \code{cpu\_max\_10m}, \code{cpu\_mean\_30m}, \code{cpu\_max\_30m}, \code{cpu\_stddev\_30m} \\\hline
+Mémoire & \code{mem\_util\_percent}, \code{mem\_mean\_5m}, \code{mem\_max\_5m}, \code{mem\_mean\_30m} \\\hline
+Réseau et disque & \code{net\_in}, \code{net\_out}, \code{net\_in\_mean\_5m}, \code{net\_out\_mean\_5m}, \code{net\_in\_max\_5m}, \code{net\_out\_max\_5m}, \code{disk\_io\_percent}, \code{disk\_io\_mean\_5m}, \code{disk\_valid\_observation\_count\_5m} \\\hline
+Qualité de l'historique & \code{history\_coverage\_rate}, \code{disk\_io\_was\_invalid}, \code{mem\_gps\_is\_missing}, \code{mkpi\_is\_missing}, \code{is\_regular\_interval}, \code{continuity\_break} \\\hline
+Machine & \code{cpu\_num}, \code{mem\_size}, \code{meta\_event\_count}, \code{failure\_domain\_1}, \code{failure\_domain\_2}, \code{status} \\\hline
+\end{tabularx}
+\caption{Les 39 variables d'entrée du modèle}
+\end{table}
+
+\chapter{Captures complémentaires}\label{an:screens}
+\begin{figure}[H]\centering
+\includegraphics[width=0.82\linewidth]{web_live_light.png}
+\caption{Application web : page Temps réel}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{kafka_ui.png}
+\caption{Kafka UI : topics du flux et des alertes}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{mlflow_model.png}
+\caption{MLflow : registre du modèle}
+\end{figure}
+
+\end{document}
